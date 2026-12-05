@@ -1,0 +1,256 @@
+import { useEffect, useMemo, useState } from 'react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { ArrowUpRight, Menu, X } from 'lucide-react';
+import { portfolioData } from '../../data/portfolio';
+import { useActiveSection } from '../../hooks/useActiveSection';
+import { EASE_OUT_EXPO } from '../motion/Reveal';
+
+export function Navbar() {
+  const shouldReduceMotion = useReducedMotion() ?? false;
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [isScrolled, setIsScrolled] = useState(false);
+
+  const sectionIds = useMemo(
+    () => portfolioData.navigation.map((item) => item.id),
+    [],
+  );
+  const activeSection = useActiveSection(sectionIds, 'home');
+
+  useEffect(() => {
+    const onScroll = () => {
+      setIsScrolled(window.scrollY > 28);
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  useEffect(() => {
+    if (!mobileMenuOpen) {
+      return;
+    }
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setMobileMenuOpen(false);
+      }
+    };
+
+    const onResize = () => {
+      if (window.innerWidth >= 768) {
+        setMobileMenuOpen(false);
+      }
+    };
+
+    window.addEventListener('keydown', onKeyDown);
+    window.addEventListener('resize', onResize);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('resize', onResize);
+    };
+  }, [mobileMenuOpen]);
+
+  return (
+    <>
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[70] focus:rounded-full focus:bg-bg-card focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-text-primary focus:ring-2 focus:ring-accent-cyan"
+      >
+        Skip to main content
+      </a>
+
+      <header
+        className={`fixed inset-x-0 top-0 z-50 w-full transition-all duration-300 ${
+          isScrolled ? 'px-3 pt-2.5 sm:px-6 sm:pt-3' : 'px-3 pt-3.5 sm:px-6 sm:pt-5'
+        }`}
+      >
+        <div className="mx-auto w-full max-w-6xl min-w-0">
+          <nav
+            aria-label="Primary navigation"
+            className={`relative flex w-full items-center justify-between gap-2 rounded-2xl border px-3.5 py-2.5 transition-all duration-300 sm:px-5 ${
+              isScrolled
+                ? 'border-white/14 bg-bg-secondary/82 shadow-[0_18px_40px_-16px_rgba(0,0,0,0.78)] backdrop-blur-xl'
+                : 'border-white/10 bg-bg-secondary/52 shadow-[0_10px_30px_-18px_rgba(0,0,0,0.65)] backdrop-blur-lg'
+            }`}
+          >
+            {/* Subtle top hairline sheen */}
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-white/25 to-transparent"
+            />
+
+            {/* Animated Brand Monogram */}
+            <motion.a
+              href="#home"
+              whileHover={shouldReduceMotion ? undefined : { scale: 1.03 }}
+              whileTap={shouldReduceMotion ? undefined : { scale: 0.97 }}
+              transition={{ duration: 0.2, ease: EASE_OUT_EXPO }}
+              className="group flex shrink-0 items-center gap-3 rounded-xl focus-visible:outline-none"
+              aria-label={`${portfolioData.brand.name} — Back to top`}
+            >
+              <span className="relative flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-white/15 bg-gradient-to-br from-accent-purple/25 via-bg-card to-accent-cyan/20 shadow-[inset_0_1px_0_rgba(255,255,255,0.18)] transition-colors duration-300 group-hover:border-accent-cyan/50">
+                <span className="font-display text-sm font-bold tracking-tight text-text-primary">
+                  {portfolioData.brand.initials}
+                </span>
+                <span
+                  aria-hidden="true"
+                  className="absolute right-1.5 bottom-1.5 h-1.5 w-1.5 rounded-full bg-accent-cyan transition-transform duration-300 group-hover:scale-125"
+                />
+              </span>
+              <span className="hidden whitespace-nowrap font-display text-sm font-semibold tracking-tight text-text-primary sm:inline-block md:hidden lg:inline-block">
+                {portfolioData.brand.name}
+              </span>
+            </motion.a>
+
+            {/* Desktop Center Navigation Rail with Animated Active Pill */}
+            <div className="hidden items-center gap-1 rounded-full border border-white/[0.07] bg-bg-primary/55 p-1 md:flex">
+              {portfolioData.navigation.map((item) => {
+                const isActive = activeSection === item.id;
+                return (
+                  <a
+                    key={item.id}
+                    href={item.href}
+                    aria-current={isActive ? 'location' : undefined}
+                    className={`relative whitespace-nowrap rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors duration-200 lg:px-4 ${
+                      isActive
+                        ? 'text-text-primary'
+                        : 'text-text-secondary hover:text-text-primary'
+                    }`}
+                  >
+                    {isActive && (
+                      <motion.span
+                        layoutId="navbar-active-pill"
+                        transition={
+                          shouldReduceMotion
+                            ? { duration: 0 }
+                            : { type: 'spring', stiffness: 360, damping: 30 }
+                        }
+                        className="absolute inset-0 -z-10 rounded-full border border-white/15 bg-gradient-to-r from-accent-purple/28 via-accent-blue/20 to-accent-cyan/24 shadow-[inset_0_1px_0_rgba(255,255,255,0.14)]"
+                      />
+                    )}
+                    <span className="relative z-10">{item.label}</span>
+                  </a>
+                );
+              })}
+            </div>
+
+            {/* Right CTA & Mobile Drawer Trigger */}
+            <div className="flex shrink-0 items-center gap-2.5">
+              <motion.a
+                href="#contact"
+                whileHover={shouldReduceMotion ? undefined : { y: -1 }}
+                whileTap={shouldReduceMotion ? undefined : { scale: 0.97 }}
+                className="group hidden shrink-0 items-center gap-2 whitespace-nowrap rounded-full border border-white/15 bg-white/[0.04] px-3.5 py-1.5 text-xs font-semibold tracking-wide text-text-primary transition-all duration-200 hover:border-accent-cyan/45 hover:bg-white/[0.08] md:inline-flex lg:px-4"
+              >
+                <span className="relative flex h-2 w-2 shrink-0" aria-hidden="true">
+                  {!shouldReduceMotion && (
+                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-accent-cyan opacity-60" />
+                  )}
+                  <span className="relative inline-flex h-2 w-2 rounded-full bg-accent-cyan" />
+                </span>
+                <span>Let&apos;s Talk</span>
+                <ArrowUpRight
+                  className="h-3.5 w-3.5 text-text-secondary transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-accent-cyan"
+                  aria-hidden="true"
+                />
+              </motion.a>
+
+              <motion.button
+                type="button"
+                whileTap={shouldReduceMotion ? undefined : { scale: 0.94 }}
+                aria-expanded={mobileMenuOpen}
+                aria-controls="mobile-nav-drawer"
+                aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+                onClick={() => setMobileMenuOpen((prev) => !prev)}
+                className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/12 bg-bg-card/80 text-text-primary transition-colors hover:border-accent-purple/45 hover:bg-bg-elevated md:hidden"
+              >
+                <AnimatePresence mode="wait" initial={false}>
+                  {mobileMenuOpen ? (
+                    <motion.span
+                      key="close"
+                      initial={shouldReduceMotion ? false : { rotate: -45, opacity: 0 }}
+                      animate={{ rotate: 0, opacity: 1 }}
+                      exit={shouldReduceMotion ? { opacity: 0 } : { rotate: 45, opacity: 0 }}
+                      transition={{ duration: 0.16 }}
+                    >
+                      <X className="h-5 w-5" aria-hidden="true" />
+                    </motion.span>
+                  ) : (
+                    <motion.span
+                      key="menu"
+                      initial={shouldReduceMotion ? false : { rotate: 45, opacity: 0 }}
+                      animate={{ rotate: 0, opacity: 1 }}
+                      exit={shouldReduceMotion ? { opacity: 0 } : { rotate: -45, opacity: 0 }}
+                      transition={{ duration: 0.16 }}
+                    >
+                      <Menu className="h-5 w-5" aria-hidden="true" />
+                    </motion.span>
+                  )}
+                </AnimatePresence>
+              </motion.button>
+            </div>
+          </nav>
+
+          {/* Animated Mobile Navigation Drawer */}
+          <AnimatePresence>
+            {mobileMenuOpen && (
+              <motion.div
+                id="mobile-nav-drawer"
+                initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: -12, scale: 0.98 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: -10, scale: 0.98 }}
+                transition={{ duration: shouldReduceMotion ? 0.15 : 0.24, ease: EASE_OUT_EXPO }}
+                className="mt-2.5 overflow-hidden rounded-2xl border border-white/12 bg-bg-secondary/95 p-3 shadow-[0_24px_48px_-16px_rgba(0,0,0,0.85)] backdrop-blur-2xl md:hidden"
+              >
+                <div className="flex flex-col gap-1">
+                  {portfolioData.navigation.map((item, index) => {
+                    const isActive = activeSection === item.id;
+                    return (
+                      <motion.a
+                        key={item.id}
+                        href={item.href}
+                        onClick={() => setMobileMenuOpen(false)}
+                        aria-current={isActive ? 'location' : undefined}
+                        initial={shouldReduceMotion ? false : { opacity: 0, x: -10 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        transition={{
+                          duration: 0.22,
+                          delay: shouldReduceMotion ? 0 : index * 0.035,
+                          ease: EASE_OUT_EXPO,
+                        }}
+                        className={`flex items-center justify-between rounded-xl px-4 py-3 text-base font-medium transition-colors ${
+                          isActive
+                            ? 'border border-white/12 bg-gradient-to-r from-accent-purple/20 to-accent-cyan/15 text-text-primary'
+                            : 'text-text-secondary hover:bg-white/[0.04] hover:text-text-primary'
+                        }`}
+                      >
+                        <span>{item.label}</span>
+                        {isActive && (
+                          <span
+                            aria-hidden="true"
+                            className="h-2 w-2 rounded-full bg-accent-cyan"
+                          />
+                        )}
+                      </motion.a>
+                    );
+                  })}
+                </div>
+
+                <div className="mt-3 border-t border-white/10 pt-3">
+                  <a
+                    href="#contact"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="btn-primary w-full justify-center py-2.5 text-sm"
+                  >
+                    <span>Start a Conversation</span>
+                    <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                  </a>
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
+      </header>
+    </>
+  );
+}
