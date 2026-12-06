@@ -266,21 +266,27 @@ export function Hero() {
             >
               <div>
                 <p className="font-display text-sm font-semibold text-text-primary sm:text-base">
-                  COER University
+                  {portfolioData.hero.focusPillars.primaryTitle}
                 </p>
-                <p className="text-xs text-text-secondary">MCA Candidate</p>
+                <p className="text-xs text-text-secondary">
+                  {portfolioData.hero.focusPillars.primarySub}
+                </p>
               </div>
               <div className="border-t border-white/10 pt-3 sm:border-t-0 sm:border-l sm:pt-0 sm:pl-6">
                 <p className="font-display text-sm font-semibold text-text-primary sm:text-base">
-                  Full-Stack
+                  {portfolioData.hero.focusPillars.stackTitle}
                 </p>
-                <p className="text-xs text-text-secondary">Python · React · Node</p>
+                <p className="text-xs text-text-secondary">
+                  {portfolioData.hero.focusPillars.stackSub}
+                </p>
               </div>
               <div className="border-t border-white/10 pt-3 sm:border-t-0 sm:border-l sm:pt-0 sm:pl-6">
                 <p className="font-display text-sm font-semibold text-text-primary sm:text-base">
-                  {portfolioData.about.stat.value} Projects
+                  {portfolioData.hero.focusPillars.projectsTitle}
                 </p>
-                <p className="text-xs text-text-secondary">Live Deployments</p>
+                <p className="text-xs text-text-secondary">
+                  {portfolioData.hero.focusPillars.projectsSub}
+                </p>
               </div>
             </motion.div>
           </div>
@@ -373,12 +379,12 @@ export function Hero() {
                         {portfolioData.brand.name}
                       </p>
                       <p className="truncate text-xs text-text-secondary">
-                        Full-Stack &amp; HCI Developer
+                        {portfolioData.hero.portraitCaption}
                       </p>
                     </div>
                     <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-accent-cyan/30 bg-accent-cyan/10 px-2.5 py-1 text-[11px] font-medium text-accent-cyan">
                       <span className="h-1.5 w-1.5 rounded-full bg-accent-cyan" aria-hidden="true" />
-                      {portfolioData.contact.location}
+                      {portfolioData.hero.portraitLocation}
                     </span>
                   </div>
                 </div>
