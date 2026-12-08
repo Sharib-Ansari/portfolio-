@@ -1,14 +1,16 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { ArrowUpRight, Menu, X } from 'lucide-react';
 import { portfolioData } from '../../data/portfolio';
 import { useActiveSection } from '../../hooks/useActiveSection';
-import { EASE_OUT_EXPO } from '../motion/Reveal';
+import { MagneticButton } from '../motion/MagneticButton';
+import { EASE_OUT_EXPO, MOTION_DURATION, SPRING_NAV_PILL } from '../motion/tokens';
 
 export function Navbar() {
   const shouldReduceMotion = useReducedMotion() ?? false;
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
 
   const sectionIds = useMemo(
     () => portfolioData.navigation.map((item) => item.id),
@@ -33,6 +35,7 @@ export function Navbar() {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         setMobileMenuOpen(false);
+        menuButtonRef.current?.focus();
       }
     };
 
@@ -59,6 +62,22 @@ export function Navbar() {
         Skip to main content
       </a>
 
+      {/* Click-outside backdrop for open mobile drawer */}
+      <AnimatePresence>
+        {mobileMenuOpen && (
+          <motion.div
+            key="mobile-nav-backdrop"
+            aria-hidden="true"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: shouldReduceMotion ? 0.12 : MOTION_DURATION.fast }}
+            onClick={() => setMobileMenuOpen(false)}
+            className="fixed inset-0 z-40 bg-bg-primary/55 backdrop-blur-[2px] md:hidden"
+          />
+        )}
+      </AnimatePresence>
+
       <header
         className={`fixed inset-x-0 top-0 z-50 w-full transition-all duration-300 ${
           isScrolled ? 'px-3 pt-2.5 sm:px-6 sm:pt-3' : 'px-3 pt-3.5 sm:px-6 sm:pt-5'
@@ -84,12 +103,12 @@ export function Navbar() {
               href="#home"
               whileHover={shouldReduceMotion ? undefined : { scale: 1.03 }}
               whileTap={shouldReduceMotion ? undefined : { scale: 0.97 }}
-              transition={{ duration: 0.2, ease: EASE_OUT_EXPO }}
+              transition={{ duration: MOTION_DURATION.hover, ease: EASE_OUT_EXPO }}
               className="group flex shrink-0 items-center gap-3 rounded-xl focus-visible:outline-none"
               aria-label={`${portfolioData.brand.name} — Back to top`}
             >
-              <span className="relative flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-white/15 bg-gradient-to-br from-accent-purple/25 via-bg-card to-accent-cyan/20 shadow-[inset_0_1px_0_rgba(255,255,255,0.18)] transition-colors duration-300 group-hover:border-accent-cyan/50">
-                <span className="font-display text-sm font-bold tracking-tight text-text-primary">
+              <span className="relative flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-white/15 bg-gradient-to-br from-accent-purple/25 via-bg-card to-accent-cyan/20 shadow-[inset_0_1px_0_rgba(255,255,255,0.18)] transition-all duration-300 group-hover:border-accent-cyan/55 group-hover:shadow-[0_0_20px_-6px_rgba(34,211,238,0.55)]">
+                <span className="font-display text-sm font-bold tracking-tight text-text-primary transition-transform duration-200 group-hover:scale-105">
                   {portfolioData.brand.initials}
                 </span>
                 <span
@@ -97,7 +116,7 @@ export function Navbar() {
                   className="absolute right-1.5 bottom-1.5 h-1.5 w-1.5 rounded-full bg-accent-cyan transition-transform duration-300 group-hover:scale-125"
                 />
               </span>
-              <span className="hidden whitespace-nowrap font-display text-sm font-semibold tracking-tight text-text-primary sm:inline-block md:hidden lg:inline-block">
+              <span className="hidden whitespace-nowrap font-display text-sm font-semibold tracking-tight text-text-primary transition-colors duration-200 group-hover:text-white sm:inline-block md:hidden lg:inline-block">
                 {portfolioData.brand.name}
               </span>
             </motion.a>
@@ -107,14 +126,17 @@ export function Navbar() {
               {portfolioData.navigation.map((item) => {
                 const isActive = activeSection === item.id;
                 return (
-                  <a
+                  <motion.a
                     key={item.id}
                     href={item.href}
                     aria-current={isActive ? 'location' : undefined}
+                    whileHover={shouldReduceMotion || isActive ? undefined : { y: -1 }}
+                    whileTap={shouldReduceMotion ? undefined : { scale: 0.97 }}
+                    transition={{ duration: MOTION_DURATION.fast, ease: EASE_OUT_EXPO }}
                     className={`relative whitespace-nowrap rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors duration-200 lg:px-4 ${
                       isActive
                         ? 'text-text-primary'
-                        : 'text-text-secondary hover:text-text-primary'
+                        : 'text-text-secondary hover:bg-white/[0.04] hover:text-text-primary'
                     }`}
                   >
                     {isActive && (
@@ -123,65 +145,67 @@ export function Navbar() {
                         transition={
                           shouldReduceMotion
                             ? { duration: 0 }
-                            : { type: 'spring', stiffness: 360, damping: 30 }
+                            : SPRING_NAV_PILL
                         }
                         className="absolute inset-0 -z-10 rounded-full border border-white/15 bg-gradient-to-r from-accent-purple/28 via-accent-blue/20 to-accent-cyan/24 shadow-[inset_0_1px_0_rgba(255,255,255,0.14)]"
                       />
                     )}
                     <span className="relative z-10">{item.label}</span>
-                  </a>
+                  </motion.a>
                 );
               })}
             </div>
 
             {/* Right CTA & Mobile Drawer Trigger */}
             <div className="flex shrink-0 items-center gap-2.5">
-              <motion.a
-                href="#contact"
-                whileHover={shouldReduceMotion ? undefined : { y: -1 }}
-                whileTap={shouldReduceMotion ? undefined : { scale: 0.97 }}
-                className="group hidden shrink-0 items-center gap-2 whitespace-nowrap rounded-full border border-white/15 bg-white/[0.04] px-3.5 py-1.5 text-xs font-semibold tracking-wide text-text-primary transition-all duration-200 hover:border-accent-cyan/45 hover:bg-white/[0.08] md:inline-flex lg:px-4"
-              >
-                <span className="relative flex h-2 w-2 shrink-0" aria-hidden="true">
-                  {!shouldReduceMotion && (
-                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-accent-cyan opacity-60" />
-                  )}
-                  <span className="relative inline-flex h-2 w-2 rounded-full bg-accent-cyan" />
-                </span>
-                <span>Let&apos;s Talk</span>
-                <ArrowUpRight
-                  className="h-3.5 w-3.5 text-text-secondary transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-accent-cyan"
-                  aria-hidden="true"
-                />
-              </motion.a>
+              <MagneticButton strength={0.16} maxOffset={5} className="hidden md:inline-block">
+                <a
+                  href="#contact"
+                  data-cursor="button"
+                  className="group inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full border border-white/15 bg-white/[0.04] px-3.5 py-1.5 text-xs font-semibold tracking-wide text-text-primary transition-all duration-200 hover:border-accent-cyan/45 hover:bg-white/[0.08] hover:shadow-[0_0_20px_-8px_rgba(34,211,238,0.45)] lg:px-4"
+                >
+                  <span className="relative flex h-2 w-2 shrink-0" aria-hidden="true">
+                    {!shouldReduceMotion && (
+                      <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-accent-cyan opacity-60" />
+                    )}
+                    <span className="relative inline-flex h-2 w-2 rounded-full bg-accent-cyan" />
+                  </span>
+                  <span>Let&apos;s Talk</span>
+                  <ArrowUpRight
+                    className="h-3.5 w-3.5 text-text-secondary transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-accent-cyan"
+                    aria-hidden="true"
+                  />
+                </a>
+              </MagneticButton>
 
               <motion.button
+                ref={menuButtonRef}
                 type="button"
                 whileTap={shouldReduceMotion ? undefined : { scale: 0.94 }}
                 aria-expanded={mobileMenuOpen}
                 aria-controls="mobile-nav-drawer"
                 aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
                 onClick={() => setMobileMenuOpen((prev) => !prev)}
-                className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/12 bg-bg-card/80 text-text-primary transition-colors hover:border-accent-purple/45 hover:bg-bg-elevated md:hidden"
+                className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-white/12 bg-bg-card/80 text-text-primary transition-colors duration-200 hover:border-accent-purple/45 hover:bg-bg-elevated md:hidden"
               >
                 <AnimatePresence mode="wait" initial={false}>
                   {mobileMenuOpen ? (
                     <motion.span
                       key="close"
-                      initial={shouldReduceMotion ? false : { rotate: -45, opacity: 0 }}
-                      animate={{ rotate: 0, opacity: 1 }}
-                      exit={shouldReduceMotion ? { opacity: 0 } : { rotate: 45, opacity: 0 }}
-                      transition={{ duration: 0.16 }}
+                      initial={shouldReduceMotion ? false : { rotate: -45, opacity: 0, scale: 0.85 }}
+                      animate={{ rotate: 0, opacity: 1, scale: 1 }}
+                      exit={shouldReduceMotion ? { opacity: 0 } : { rotate: 45, opacity: 0, scale: 0.85 }}
+                      transition={{ duration: MOTION_DURATION.fast }}
                     >
                       <X className="h-5 w-5" aria-hidden="true" />
                     </motion.span>
                   ) : (
                     <motion.span
                       key="menu"
-                      initial={shouldReduceMotion ? false : { rotate: 45, opacity: 0 }}
-                      animate={{ rotate: 0, opacity: 1 }}
-                      exit={shouldReduceMotion ? { opacity: 0 } : { rotate: -45, opacity: 0 }}
-                      transition={{ duration: 0.16 }}
+                      initial={shouldReduceMotion ? false : { rotate: 45, opacity: 0, scale: 0.85 }}
+                      animate={{ rotate: 0, opacity: 1, scale: 1 }}
+                      exit={shouldReduceMotion ? { opacity: 0 } : { rotate: -45, opacity: 0, scale: 0.85 }}
+                      transition={{ duration: MOTION_DURATION.fast }}
                     >
                       <Menu className="h-5 w-5" aria-hidden="true" />
                     </motion.span>
@@ -199,7 +223,10 @@ export function Navbar() {
                 initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: -12, scale: 0.98 }}
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: -10, scale: 0.98 }}
-                transition={{ duration: shouldReduceMotion ? 0.15 : 0.24, ease: EASE_OUT_EXPO }}
+                transition={{
+                  duration: shouldReduceMotion ? 0.15 : MOTION_DURATION.panel,
+                  ease: EASE_OUT_EXPO,
+                }}
                 className="mt-2.5 overflow-hidden rounded-2xl border border-white/12 bg-bg-secondary/95 p-3 shadow-[0_24px_48px_-16px_rgba(0,0,0,0.85)] backdrop-blur-2xl md:hidden"
               >
                 <div className="flex flex-col gap-1">
@@ -213,12 +240,13 @@ export function Navbar() {
                         aria-current={isActive ? 'location' : undefined}
                         initial={shouldReduceMotion ? false : { opacity: 0, x: -10 }}
                         animate={{ opacity: 1, x: 0 }}
+                        whileTap={shouldReduceMotion ? undefined : { scale: 0.985 }}
                         transition={{
-                          duration: 0.22,
+                          duration: MOTION_DURATION.button,
                           delay: shouldReduceMotion ? 0 : index * 0.035,
                           ease: EASE_OUT_EXPO,
                         }}
-                        className={`flex items-center justify-between rounded-xl px-4 py-3 text-base font-medium transition-colors ${
+                        className={`flex items-center justify-between rounded-xl px-4 py-3 text-base font-medium transition-colors duration-200 ${
                           isActive
                             ? 'border border-white/12 bg-gradient-to-r from-accent-purple/20 to-accent-cyan/15 text-text-primary'
                             : 'text-text-secondary hover:bg-white/[0.04] hover:text-text-primary'
@@ -228,7 +256,7 @@ export function Navbar() {
                         {isActive && (
                           <span
                             aria-hidden="true"
-                            className="h-2 w-2 rounded-full bg-accent-cyan"
+                            className="h-2 w-2 rounded-full bg-accent-cyan shadow-[0_0_8px_rgba(34,211,238,0.8)]"
                           />
                         )}
                       </motion.a>

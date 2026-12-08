@@ -1,11 +1,14 @@
 import { motion, useReducedMotion } from 'motion/react';
 import { Calendar, GraduationCap, MapPin } from 'lucide-react';
 import { portfolioData } from '../../data/portfolio';
+import { usePointerFine } from '../../hooks/usePointerFine';
 import { EASE_OUT_EXPO, StaggerGroup, StaggerItem } from '../motion/Reveal';
 import { SectionHeading } from '../ui/SectionHeading';
 
 export function Education() {
   const shouldReduceMotion = useReducedMotion() ?? false;
+  const isPointerFine = usePointerFine();
+  const hoverEnabled = isPointerFine && !shouldReduceMotion;
 
   return (
     <section id="education" aria-labelledby="education-heading" className="section-spacing relative">
@@ -39,7 +42,7 @@ export function Education() {
                     {/* Timeline Node Marker */}
                     <span
                       aria-hidden="true"
-                      className={`absolute top-6 -left-6 flex h-4 w-4 items-center justify-center rounded-full border-2 bg-bg-primary sm:-left-10 sm:h-5 sm:w-5 ${
+                      className={`absolute top-6 -left-6 flex h-4 w-4 items-center justify-center rounded-full border-2 bg-bg-primary sm:-left-[38px] sm:h-5 sm:w-5 ${
                         isPursuing
                           ? 'border-accent-cyan shadow-[0_0_16px_rgba(34,211,238,0.75)]'
                           : 'border-accent-purple/70 shadow-[0_0_10px_rgba(139,92,246,0.35)]'
@@ -53,7 +56,7 @@ export function Education() {
                     </span>
 
                     <motion.article
-                      whileHover={shouldReduceMotion ? undefined : { x: 4 }}
+                      whileHover={hoverEnabled ? { x: 4 } : undefined}
                       transition={{ duration: 0.22, ease: EASE_OUT_EXPO }}
                       className={`surface-card-interactive p-6 sm:p-7 ${
                         isPursuing ? 'border-accent-cyan/30' : ''

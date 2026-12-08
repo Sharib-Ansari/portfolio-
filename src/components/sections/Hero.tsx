@@ -72,7 +72,7 @@ export function Hero() {
     <section
       id="home"
       aria-label="Hero introduction"
-      className="relative flex min-h-screen items-center overflow-x-clip pt-24 pb-16 sm:pt-30 sm:pb-20 lg:pt-34 lg:pb-24"
+      className="relative flex min-h-[100dvh] items-center overflow-x-clip pt-24 pb-14 sm:pt-28 sm:pb-20 lg:pt-32 lg:pb-24"
     >
       <div className="container-portfolio relative z-10 w-full">
         <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-10 xl:gap-14">
@@ -155,7 +155,7 @@ export function Hero() {
             >
               <Sparkles className="h-4 w-4 shrink-0 text-accent-purple" aria-hidden="true" />
               <span>Focused as</span>
-              <span className="relative inline-flex min-h-[2rem] items-center overflow-hidden rounded-lg border border-white/12 bg-bg-card/90 px-3 py-1 font-display text-sm font-semibold text-text-primary sm:px-3.5 sm:text-base">
+              <span className="relative inline-flex min-h-[2.25rem] min-w-[min(100%,15rem)] items-center overflow-hidden rounded-lg border border-white/12 bg-bg-card/90 px-3 py-1 font-display text-sm font-semibold text-text-primary sm:min-w-[17rem] sm:px-3.5 sm:text-base">
                 <AnimatePresence mode="wait" initial={false}>
                   <motion.span
                     key={activeRole}
@@ -204,7 +204,7 @@ export function Hero() {
               }}
               className="flex flex-wrap items-center gap-3 sm:gap-4"
             >
-              <MagneticButton>
+              <MagneticButton strength={0.18} maxOffset={6}>
                 <a
                   href={portfolioData.hero.primaryCta.href}
                   className="btn-primary group px-6 py-3 text-sm sm:px-7 sm:py-3.5 sm:text-base"
@@ -217,7 +217,7 @@ export function Hero() {
                 </a>
               </MagneticButton>
 
-              <MagneticButton>
+              <MagneticButton strength={0.18} maxOffset={6}>
                 <a
                   href={portfolioData.hero.secondaryCta.href}
                   className="btn-secondary group px-6 py-3 text-sm sm:px-7 sm:py-3.5 sm:text-base"
@@ -233,13 +233,13 @@ export function Hero() {
               {verifiedSocials.length > 0 && (
                 <div className="flex items-center gap-2.5 sm:pl-1">
                   {verifiedSocials.map((social) => (
-                    <MagneticButton key={social.id} strength={0.3}>
+                    <MagneticButton key={social.id} strength={0.22} maxOffset={5}>
                       <a
                         href={social.url}
                         target="_blank"
-                        rel="noreferrer"
-                        aria-label={social.label}
-                        className="flex h-11 w-11 items-center justify-center rounded-full border border-white/12 bg-bg-card/80 text-text-secondary transition-colors hover:border-accent-cyan/50 hover:text-text-primary"
+                        rel="noopener noreferrer"
+                        aria-label={`${social.label} (opens in a new tab)`}
+                        className="flex h-11 w-11 items-center justify-center rounded-full border border-white/12 bg-bg-card/80 text-text-secondary transition-colors duration-200 hover:border-accent-cyan/50 hover:text-text-primary hover:shadow-[0_0_20px_-6px_rgba(34,211,238,0.4)]"
                       >
                         {social.id === 'github' ? (
                           <Github className="h-4.5 w-4.5" aria-hidden="true" />
@@ -361,6 +361,7 @@ export function Hero() {
                     alt="Sharib Ansari — Software Developer monochrome studio portrait"
                     width={748}
                     height={1024}
+                    loading="eager"
                     decoding="async"
                     fetchPriority="high"
                     className="block aspect-[3/4] w-full object-cover object-top transition-transform duration-700"
@@ -373,16 +374,16 @@ export function Hero() {
                   />
 
                   {/* Docked Glass Identity Caption */}
-                  <div className="absolute inset-x-3 bottom-3 z-20 flex items-center justify-between gap-2 rounded-2xl border border-white/12 bg-bg-secondary/78 px-3.5 py-2.5 backdrop-blur-md sm:inset-x-4 sm:bottom-4 sm:px-4 sm:py-3">
+                  <div className="absolute inset-x-2.5 bottom-2.5 z-20 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-white/12 bg-bg-secondary/82 px-3 py-2.5 backdrop-blur-md sm:inset-x-4 sm:bottom-4 sm:flex-nowrap sm:px-4 sm:py-3">
                     <div className="min-w-0">
                       <p className="truncate font-display text-sm font-semibold text-text-primary">
                         {portfolioData.brand.name}
                       </p>
-                      <p className="truncate text-xs text-text-secondary">
+                      <p className="truncate text-[11px] text-text-secondary sm:text-xs">
                         {portfolioData.hero.portraitCaption}
                       </p>
                     </div>
-                    <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-accent-cyan/30 bg-accent-cyan/10 px-2.5 py-1 text-[11px] font-medium text-accent-cyan">
+                    <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-accent-cyan/30 bg-accent-cyan/10 px-2 py-0.5 text-[10px] font-medium text-accent-cyan sm:px-2.5 sm:py-1 sm:text-[11px]">
                       <span className="h-1.5 w-1.5 rounded-full bg-accent-cyan" aria-hidden="true" />
                       {portfolioData.hero.portraitLocation}
                     </span>

@@ -1,5 +1,5 @@
-import { type FormEvent, useState } from 'react';
-import { motion, useReducedMotion } from 'motion/react';
+import { type FormEvent, useEffect, useRef, useState } from 'react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import {
   ArrowUpRight,
   Check,
@@ -12,7 +12,11 @@ import {
   Send,
 } from 'lucide-react';
 import { portfolioData } from '../../data/portfolio';
-import { EASE_OUT_EXPO, Reveal } from '../motion/Reveal';
+import { usePointerFine } from '../../hooks/usePointerFine';
+import { MagneticButton } from '../motion/MagneticButton';
+import { Reveal } from '../motion/Reveal';
+import { SpotlightOverlay, useSpotlight } from '../motion/Spotlight';
+import { EASE_OUT_EXPO, MOTION_DURATION } from '../motion/tokens';
 import { SectionHeading } from '../ui/SectionHeading';
 
 interface FormErrors {
@@ -25,17 +29,70 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export function Contact() {
   const shouldReduceMotion = useReducedMotion() ?? false;
+  const isPointerFine = usePointerFine();
+  const hoverEnabled = isPointerFine && !shouldReduceMotion;
+
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [message, setMessage] = useState('');
   const [errors, setErrors] = useState<FormErrors>({});
   const [copiedEmail, setCopiedEmail] = useState(false);
 
+  const copyTimerRef = useRef<number | null>(null);
+  const nameInputRef = useRef<HTMLInputElement>(null);
+  const emailInputRef = useRef<HTMLInputElement>(null);
+  const messageInputRef = useRef<HTMLTextAreaElement>(null);
+
+  const emailCardSpotlight = useSpotlight<HTMLDivElement>();
+  const phoneCardSpotlight = useSpotlight<HTMLAnchorElement>();
+  const locationCardSpotlight = useSpotlight<HTMLDivElement>();
+  const githubCardSpotlight = useSpotlight<HTMLAnchorElement>();
+  const linkedinCardSpotlight = useSpotlight<HTMLAnchorElement>();
+
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current !== null) {
+        window.clearTimeout(copyTimerRef.current);
+      }
+    };
+  }, []);
+
+  const triggerCopiedFeedback = () => {
+    setCopiedEmail(true);
+    if (copyTimerRef.current !== null) {
+      window.clearTimeout(copyTimerRef.current);
+    }
+    copyTimerRef.current = window.setTimeout(() => {
+      setCopiedEmail(false);
+      copyTimerRef.current = null;
+    }, 2200);
+  };
+
   const handleCopyEmail = async () => {
+    const emailAddress = portfolioData.contact.email;
     try {
-      await navigator.clipboard.writeText(portfolioData.contact.email);
-      setCopiedEmail(true);
-      window.setTimeout(() => setCopiedEmail(false), 2200);
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(emailAddress);
+        triggerCopiedFeedback();
+        return;
+      }
+    } catch {
+      // Fall through to legacy textarea copy attempt.
+    }
+
+    try {
+      const textarea = document.createElement('textarea');
+      textarea.value = emailAddress;
+      textarea.setAttribute('readonly', '');
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      const copied = document.execCommand('copy');
+      document.body.removeChild(textarea);
+      if (copied) {
+        triggerCopiedFeedback();
+      }
     } catch {
       // Clipboard API unavailable in restricted contexts; mailto anchor remains clickable.
     }
@@ -60,6 +117,13 @@ export function Contact() {
     const validationErrors = validate();
     if (Object.keys(validationErrors).length > 0) {
       setErrors(validationErrors);
+      if (validationErrors.name) {
+        nameInputRef.current?.focus();
+      } else if (validationErrors.email) {
+        emailInputRef.current?.focus();
+      } else if (validationErrors.message) {
+        messageInputRef.current?.focus();
+      }
       return;
     }
 
@@ -93,12 +157,17 @@ export function Contact() {
           <Reveal delay={0.06} className="min-w-0 space-y-4 lg:col-span-5">
             {/* Email Card with Copy Action */}
             <motion.div
-              whileHover={shouldReduceMotion ? undefined : { y: -2 }}
-              transition={{ duration: 0.22, ease: EASE_OUT_EXPO }}
-              className="surface-card-interactive p-5"
+              ref={emailCardSpotlight.ref}
+              onPointerMove={emailCardSpotlight.onPointerMove}
+              data-cursor="card"
+              whileHover={hoverEnabled ? { y: -2 } : undefined}
+              transition={{ duration: MOTION_DURATION.button, ease: EASE_OUT_EXPO }}
+              className="surface-card-interactive group group/spotlight relative overflow-hidden p-5"
             >
-              <div className="flex items-start gap-3.5">
-                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-accent-purple/30 bg-accent-purple/12 text-accent-purple">
+              <SpotlightOverlay variant="purple" size={300} alpha={0.13} />
+
+              <div className="relative z-10 flex items-start gap-3.5">
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-accent-purple/30 bg-accent-purple/12 text-accent-purple transition-all duration-200 group-hover:scale-105 group-hover:border-accent-purple/55 group-hover:shadow-[0_0_18px_-6px_rgba(139,92,246,0.5)] motion-reduce:group-hover:scale-100">
                   <Mail className="h-5 w-5" aria-hidden="true" />
                 </span>
                 <div className="min-w-0 flex-1">
@@ -106,28 +175,49 @@ export function Contact() {
                     <p className="text-xs font-medium tracking-wider uppercase text-text-muted">
                       Email
                     </p>
-                    <button
+                    <motion.button
                       type="button"
                       onClick={handleCopyEmail}
-                      aria-label="Copy email address"
-                      className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-white/12 bg-bg-secondary px-2.5 py-1 text-xs font-medium text-text-secondary transition-colors hover:border-accent-cyan/45 hover:text-text-primary"
+                      whileTap={shouldReduceMotion ? undefined : { scale: 0.94 }}
+                      aria-label={copiedEmail ? 'Email address copied' : 'Copy email address'}
+                      className={`inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-all duration-200 sm:min-h-8 sm:py-1 ${
+                        copiedEmail
+                          ? 'border-accent-cyan/55 bg-accent-cyan/15 text-accent-cyan shadow-[0_0_14px_-4px_rgba(34,211,238,0.5)]'
+                          : 'border-white/12 bg-bg-secondary text-text-secondary hover:border-accent-cyan/45 hover:text-text-primary'
+                      }`}
                     >
-                      {copiedEmail ? (
-                        <>
-                          <Check className="h-3.5 w-3.5 text-accent-cyan" aria-hidden="true" />
-                          <span className="text-accent-cyan">Copied</span>
-                        </>
-                      ) : (
-                        <>
-                          <Copy className="h-3.5 w-3.5" aria-hidden="true" />
-                          <span>Copy</span>
-                        </>
-                      )}
-                    </button>
+                      <AnimatePresence mode="wait" initial={false}>
+                        {copiedEmail ? (
+                          <motion.span
+                            key="copied"
+                            initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.85 }}
+                            animate={{ opacity: 1, scale: 1 }}
+                            exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.85 }}
+                            transition={{ duration: MOTION_DURATION.fast }}
+                            className="inline-flex items-center gap-1.5"
+                          >
+                            <Check className="h-3.5 w-3.5 text-accent-cyan" aria-hidden="true" />
+                            <span>Copied</span>
+                          </motion.span>
+                        ) : (
+                          <motion.span
+                            key="copy"
+                            initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.85 }}
+                            animate={{ opacity: 1, scale: 1 }}
+                            exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.85 }}
+                            transition={{ duration: MOTION_DURATION.fast }}
+                            className="inline-flex items-center gap-1.5"
+                          >
+                            <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+                            <span>Copy</span>
+                          </motion.span>
+                        )}
+                      </AnimatePresence>
+                    </motion.button>
                   </div>
                   <a
                     href={`mailto:${portfolioData.contact.email}`}
-                    className="mt-1 block break-all text-sm font-semibold text-text-primary transition-colors hover:text-accent-purple sm:text-[0.9375rem]"
+                    className="mt-1 block break-all text-sm font-semibold text-text-primary transition-colors duration-200 hover:text-violet-300 sm:text-[0.9375rem]"
                   >
                     {portfolioData.contact.email}
                   </a>
@@ -140,30 +230,42 @@ export function Contact() {
 
             {/* Phone Card */}
             <motion.a
+              ref={phoneCardSpotlight.ref}
+              onPointerMove={phoneCardSpotlight.onPointerMove}
               href={portfolioData.contact.phoneHref}
-              whileHover={shouldReduceMotion ? undefined : { y: -2 }}
-              transition={{ duration: 0.22, ease: EASE_OUT_EXPO }}
-              className="surface-card-interactive flex items-center gap-3.5 p-5"
+              whileHover={hoverEnabled ? { y: -2 } : undefined}
+              whileTap={shouldReduceMotion ? undefined : { scale: 0.99 }}
+              transition={{ duration: MOTION_DURATION.button, ease: EASE_OUT_EXPO }}
+              className="surface-card-interactive group group/spotlight relative flex items-center gap-3.5 overflow-hidden p-5"
             >
-              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-accent-blue/30 bg-accent-blue/12 text-accent-blue">
+              <SpotlightOverlay variant="blue" size={280} alpha={0.13} />
+              <span className="relative z-10 flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-accent-blue/30 bg-accent-blue/12 text-accent-blue transition-all duration-200 group-hover:scale-105 group-hover:rotate-6 group-hover:border-accent-blue/55 group-hover:shadow-[0_0_18px_-6px_rgba(56,189,248,0.5)] motion-reduce:group-hover:scale-100 motion-reduce:group-hover:rotate-0">
                 <Phone className="h-5 w-5" aria-hidden="true" />
               </span>
-              <div className="min-w-0">
+              <div className="relative z-10 min-w-0">
                 <p className="text-xs font-medium tracking-wider uppercase text-text-muted">
                   Phone
                 </p>
-                <p className="truncate text-sm font-semibold text-text-primary sm:text-base">
+                <p className="truncate text-sm font-semibold text-text-primary transition-colors duration-200 group-hover:text-white sm:text-base">
                   {portfolioData.contact.phoneDisplay}
                 </p>
               </div>
             </motion.a>
 
             {/* Location Card */}
-            <div className="surface-card flex items-center gap-3.5 p-5">
-              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-accent-cyan/30 bg-accent-cyan/12 text-accent-cyan">
+            <motion.div
+              ref={locationCardSpotlight.ref}
+              onPointerMove={locationCardSpotlight.onPointerMove}
+              data-cursor="card"
+              whileHover={hoverEnabled ? { y: -2 } : undefined}
+              transition={{ duration: MOTION_DURATION.button, ease: EASE_OUT_EXPO }}
+              className="surface-card-interactive group group/spotlight relative flex items-center gap-3.5 overflow-hidden p-5"
+            >
+              <SpotlightOverlay variant="cyan" size={280} alpha={0.12} />
+              <span className="relative z-10 flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-accent-cyan/30 bg-accent-cyan/12 text-accent-cyan transition-all duration-200 group-hover:scale-105 group-hover:border-accent-cyan/55 group-hover:shadow-[0_0_18px_-6px_rgba(34,211,238,0.45)] motion-reduce:group-hover:scale-100">
                 <MapPin className="h-5 w-5" aria-hidden="true" />
               </span>
-              <div className="min-w-0">
+              <div className="relative z-10 min-w-0">
                 <p className="text-xs font-medium tracking-wider uppercase text-text-muted">
                   Location
                 </p>
@@ -171,43 +273,57 @@ export function Contact() {
                   {portfolioData.contact.location}
                 </p>
               </div>
-            </div>
+            </motion.div>
 
             {/* Verified Social Profile Cards */}
             <div className="grid grid-cols-1 gap-3 pt-1 sm:grid-cols-2 lg:grid-cols-1">
-              {portfolioData.socials.map((social) => (
-                <motion.a
-                  key={social.id}
-                  href={social.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  whileHover={shouldReduceMotion ? undefined : { x: 3 }}
-                  transition={{ duration: 0.2, ease: EASE_OUT_EXPO }}
-                  className="surface-card-interactive group flex items-center justify-between gap-3 p-4"
-                >
-                  <div className="flex min-w-0 items-center gap-3">
-                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/12 bg-bg-secondary text-text-primary transition-colors group-hover:border-accent-cyan/45">
-                      {social.id === 'github' ? (
-                        <Github className="h-4.5 w-4.5" aria-hidden="true" />
-                      ) : (
-                        <Linkedin className="h-4.5 w-4.5 text-accent-blue" aria-hidden="true" />
-                      )}
-                    </span>
-                    <div className="min-w-0">
-                      <p className="font-display text-sm font-semibold text-text-primary">
-                        {social.label}
-                      </p>
-                      <p className="truncate text-xs text-text-secondary">
-                        {social.handle}
-                      </p>
+              {portfolioData.socials.map((social) => {
+                const isGitHub = social.id === 'github';
+                const spotlight = isGitHub ? githubCardSpotlight : linkedinCardSpotlight;
+
+                return (
+                  <motion.a
+                    key={social.id}
+                    ref={spotlight.ref}
+                    onPointerMove={spotlight.onPointerMove}
+                    href={social.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`${social.label}: ${social.handle} (opens in a new tab)`}
+                    whileHover={hoverEnabled ? { x: 3 } : undefined}
+                    whileTap={shouldReduceMotion ? undefined : { scale: 0.99 }}
+                    transition={{ duration: MOTION_DURATION.hover, ease: EASE_OUT_EXPO }}
+                    className="surface-card-interactive group group/spotlight relative flex items-center justify-between gap-3 overflow-hidden p-4"
+                  >
+                    <SpotlightOverlay
+                      variant={isGitHub ? 'purple' : 'blue'}
+                      size={260}
+                      alpha={0.12}
+                    />
+                    <div className="relative z-10 flex min-w-0 items-center gap-3">
+                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/12 bg-bg-secondary text-text-primary transition-all duration-200 group-hover:scale-105 group-hover:border-accent-cyan/45 motion-reduce:group-hover:scale-100">
+                        {isGitHub ? (
+                          <Github className="h-4.5 w-4.5" aria-hidden="true" />
+                        ) : (
+                          <Linkedin className="h-4.5 w-4.5 text-accent-blue" aria-hidden="true" />
+                        )}
+                      </span>
+                      <div className="min-w-0">
+                        <p className="font-display text-sm font-semibold text-text-primary">
+                          {social.label}
+                        </p>
+                        <p className="truncate text-xs text-text-secondary">
+                          {social.handle}
+                        </p>
+                      </div>
                     </div>
-                  </div>
-                  <ArrowUpRight
-                    className="h-4 w-4 shrink-0 text-text-secondary transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-accent-cyan"
-                    aria-hidden="true"
-                  />
-                </motion.a>
-              ))}
+                    <ArrowUpRight
+                      className="relative z-10 h-4 w-4 shrink-0 text-text-secondary transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-accent-cyan"
+                      aria-hidden="true"
+                    />
+                  </motion.a>
+                );
+              })}
             </div>
           </Reveal>
 
@@ -229,17 +345,20 @@ export function Contact() {
                 </div>
 
                 <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-                  <div>
+                  <div className="group">
                     <label
                       htmlFor="contact-name"
-                      className="mb-1.5 block text-xs font-semibold tracking-wider uppercase text-text-secondary"
+                      className="mb-1.5 block text-xs font-semibold tracking-wider uppercase text-text-secondary transition-colors duration-200 group-focus-within:text-accent-cyan"
                     >
                       Your Name
                     </label>
                     <input
+                      ref={nameInputRef}
                       id="contact-name"
                       type="text"
+                      autoComplete="name"
                       required
+                      aria-required="true"
                       value={name}
                       onChange={(e) => {
                         setName(e.target.value);
@@ -248,30 +367,43 @@ export function Contact() {
                       aria-invalid={Boolean(errors.name)}
                       aria-describedby={errors.name ? 'contact-name-error' : undefined}
                       placeholder="Recruiter or colleague name"
-                      className="w-full rounded-xl border border-border-subtle bg-bg-primary/80 px-4 py-3 text-sm text-text-primary placeholder:text-text-muted transition-all duration-200 focus:border-accent-cyan focus:ring-2 focus:ring-accent-cyan/20 focus:outline-none"
+                      className={`w-full rounded-xl border bg-bg-primary/80 px-4 py-3 text-sm text-text-primary placeholder:text-text-muted transition-all duration-200 focus:ring-2 focus:outline-none ${
+                        errors.name
+                          ? 'border-rose-400/65 focus:border-rose-400 focus:ring-rose-400/20'
+                          : 'border-border-subtle hover:border-white/20 focus:border-accent-cyan focus:ring-accent-cyan/20'
+                      }`}
                     />
-                    {errors.name && (
-                      <p
-                        id="contact-name-error"
-                        role="alert"
-                        className="mt-1.5 text-xs font-medium text-rose-400"
-                      >
-                        {errors.name}
-                      </p>
-                    )}
+                    <AnimatePresence>
+                      {errors.name && (
+                        <motion.p
+                          id="contact-name-error"
+                          role="alert"
+                          initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: -4 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: -4 }}
+                          transition={{ duration: MOTION_DURATION.fast }}
+                          className="mt-1.5 text-xs font-medium text-rose-400"
+                        >
+                          {errors.name}
+                        </motion.p>
+                      )}
+                    </AnimatePresence>
                   </div>
 
-                  <div>
+                  <div className="group">
                     <label
                       htmlFor="contact-email"
-                      className="mb-1.5 block text-xs font-semibold tracking-wider uppercase text-text-secondary"
+                      className="mb-1.5 block text-xs font-semibold tracking-wider uppercase text-text-secondary transition-colors duration-200 group-focus-within:text-accent-cyan"
                     >
                       Your Email
                     </label>
                     <input
+                      ref={emailInputRef}
                       id="contact-email"
                       type="email"
+                      autoComplete="email"
                       required
+                      aria-required="true"
                       value={email}
                       onChange={(e) => {
                         setEmail(e.target.value);
@@ -280,31 +412,43 @@ export function Contact() {
                       aria-invalid={Boolean(errors.email)}
                       aria-describedby={errors.email ? 'contact-email-error' : undefined}
                       placeholder="you@company.com"
-                      className="w-full rounded-xl border border-border-subtle bg-bg-primary/80 px-4 py-3 text-sm text-text-primary placeholder:text-text-muted transition-all duration-200 focus:border-accent-cyan focus:ring-2 focus:ring-accent-cyan/20 focus:outline-none"
+                      className={`w-full rounded-xl border bg-bg-primary/80 px-4 py-3 text-sm text-text-primary placeholder:text-text-muted transition-all duration-200 focus:ring-2 focus:outline-none ${
+                        errors.email
+                          ? 'border-rose-400/65 focus:border-rose-400 focus:ring-rose-400/20'
+                          : 'border-border-subtle hover:border-white/20 focus:border-accent-cyan focus:ring-accent-cyan/20'
+                      }`}
                     />
-                    {errors.email && (
-                      <p
-                        id="contact-email-error"
-                        role="alert"
-                        className="mt-1.5 text-xs font-medium text-rose-400"
-                      >
-                        {errors.email}
-                      </p>
-                    )}
+                    <AnimatePresence>
+                      {errors.email && (
+                        <motion.p
+                          id="contact-email-error"
+                          role="alert"
+                          initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: -4 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: -4 }}
+                          transition={{ duration: MOTION_DURATION.fast }}
+                          className="mt-1.5 text-xs font-medium text-rose-400"
+                        >
+                          {errors.email}
+                        </motion.p>
+                      )}
+                    </AnimatePresence>
                   </div>
                 </div>
 
-                <div>
+                <div className="group">
                   <label
                     htmlFor="contact-message"
-                    className="mb-1.5 block text-xs font-semibold tracking-wider uppercase text-text-secondary"
+                    className="mb-1.5 block text-xs font-semibold tracking-wider uppercase text-text-secondary transition-colors duration-200 group-focus-within:text-accent-cyan"
                   >
                     Message
                   </label>
                   <textarea
+                    ref={messageInputRef}
                     id="contact-message"
                     rows={5}
                     required
+                    aria-required="true"
                     value={message}
                     onChange={(e) => {
                       setMessage(e.target.value);
@@ -315,30 +459,48 @@ export function Contact() {
                     aria-invalid={Boolean(errors.message)}
                     aria-describedby={errors.message ? 'contact-message-error' : undefined}
                     placeholder="Share details about an entry-level Software Developer opportunity, project, or question..."
-                    className="w-full resize-none rounded-xl border border-border-subtle bg-bg-primary/80 px-4 py-3 text-sm text-text-primary placeholder:text-text-muted transition-all duration-200 focus:border-accent-cyan focus:ring-2 focus:ring-accent-cyan/20 focus:outline-none"
+                    className={`w-full resize-none rounded-xl border bg-bg-primary/80 px-4 py-3 text-sm text-text-primary placeholder:text-text-muted transition-all duration-200 focus:ring-2 focus:outline-none ${
+                      errors.message
+                        ? 'border-rose-400/65 focus:border-rose-400 focus:ring-rose-400/20'
+                        : 'border-border-subtle hover:border-white/20 focus:border-accent-cyan focus:ring-accent-cyan/20'
+                    }`}
                   />
-                  {errors.message && (
-                    <p
-                      id="contact-message-error"
-                      role="alert"
-                      className="mt-1.5 text-xs font-medium text-rose-400"
-                    >
-                      {errors.message}
-                    </p>
-                  )}
+                  <AnimatePresence>
+                    {errors.message && (
+                      <motion.p
+                        id="contact-message-error"
+                        role="alert"
+                        initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: -4 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: -4 }}
+                        transition={{ duration: MOTION_DURATION.fast }}
+                        className="mt-1.5 text-xs font-medium text-rose-400"
+                      >
+                        {errors.message}
+                      </motion.p>
+                    )}
+                  </AnimatePresence>
                 </div>
               </div>
 
               <div className="space-y-3 pt-2">
-                <motion.button
-                  type="submit"
-                  whileHover={shouldReduceMotion ? undefined : { y: -1 }}
-                  whileTap={shouldReduceMotion ? undefined : { scale: 0.985 }}
-                  className="btn-primary w-full justify-center py-3.5 text-sm sm:text-base"
+                <MagneticButton
+                  strength={0.08}
+                  maxOffset={4}
+                  hoverScale={1.01}
+                  className="block w-full"
                 >
-                  <Send className="h-4 w-4" aria-hidden="true" />
-                  <span>Open Email Draft</span>
-                </motion.button>
+                  <button
+                    type="submit"
+                    className="btn-primary group w-full justify-center py-3.5 text-sm sm:text-base"
+                  >
+                    <Send
+                      className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                      aria-hidden="true"
+                    />
+                    <span>Open Email Draft</span>
+                  </button>
+                </MagneticButton>
                 <p className="text-center text-xs text-text-muted">
                   Opens your default email client with a pre-filled draft to{' '}
                   <span className="text-text-secondary">{portfolioData.contact.email}</span>.

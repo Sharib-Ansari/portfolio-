@@ -1,11 +1,12 @@
 import type { ReactNode } from 'react';
 import { motion, useReducedMotion, type Variants } from 'motion/react';
+import { EASE_OUT_EXPO } from './tokens';
 
-export const EASE_OUT_EXPO = [0.22, 1, 0.36, 1] as const;
+export { EASE_OUT_EXPO };
 
 export const DEFAULT_VIEWPORT = {
   once: true,
-  amount: 0.18,
+  amount: 'some',
 } as const;
 
 export const fadeUpVariants: Variants = {
@@ -109,7 +110,7 @@ export function Reveal({
     <motion.div
       initial={{ opacity: 0, x: offset.x, y: offset.y }}
       whileInView={{ opacity: 1, x: 0, y: 0 }}
-      viewport={{ once, amount: 0.16 }}
+      viewport={{ once, amount: 'some' }}
       transition={{
         duration: shouldReduceMotion ? 0.2 : duration,
         delay: shouldReduceMotion ? 0 : delay,
@@ -141,7 +142,7 @@ export function StaggerGroup({
     <motion.div
       initial="hidden"
       whileInView="visible"
-      viewport={{ once, amount: 0.14 }}
+      viewport={{ once, amount: 'some' }}
       variants={{
         hidden: { opacity: 0 },
         visible: {

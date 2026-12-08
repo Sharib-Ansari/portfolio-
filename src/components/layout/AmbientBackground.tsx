@@ -3,6 +3,7 @@ export function AmbientBackground() {
     <div
       aria-hidden="true"
       className="pointer-events-none fixed inset-0 -z-10 overflow-hidden bg-bg-primary"
+      style={{ contain: 'strict' }}
     >
       {/* Primary top-left cosmic purple atmospheric wash */}
       <div

@@ -1,8 +1,10 @@
 import { MotionConfig } from 'motion/react';
 import { AmbientBackground } from './components/layout/AmbientBackground';
+import { BackToTop } from './components/layout/BackToTop';
 import { Footer } from './components/layout/Footer';
 import { Navbar } from './components/layout/Navbar';
 import { ScrollProgress } from './components/layout/ScrollProgress';
+import { CursorFollower } from './components/motion/CursorFollower';
 import { About } from './components/sections/About';
 import { CertificationsAchievements } from './components/sections/CertificationsAchievements';
 import { Contact } from './components/sections/Contact';
@@ -16,6 +18,7 @@ import { Skills } from './components/sections/Skills';
 function PortfolioShell() {
   return (
     <div className="relative min-h-screen text-text-primary">
+      <CursorFollower />
       <ScrollProgress />
       <AmbientBackground />
       <Navbar />
@@ -34,6 +37,7 @@ function PortfolioShell() {
       </main>
 
       <Footer />
+      <BackToTop />
     </div>
   );
 }

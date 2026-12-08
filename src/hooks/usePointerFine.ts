@@ -1,30 +1,46 @@
-import { useEffect, useState } from 'react';
+import { useSyncExternalStore } from 'react';
+
+const QUERY = '(pointer: fine) and (hover: hover)';
+
+let mediaQueryList: MediaQueryList | null = null;
+
+function getMediaQueryList(): MediaQueryList | null {
+  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
+    return null;
+  }
+  if (!mediaQueryList) {
+    mediaQueryList = window.matchMedia(QUERY);
+  }
+  return mediaQueryList;
+}
+
+function subscribe(callback: () => void): () => void {
+  const mql = getMediaQueryList();
+  if (!mql) {
+    return () => {};
+  }
+
+  if (typeof mql.addEventListener === 'function') {
+    mql.addEventListener('change', callback);
+    return () => mql.removeEventListener('change', callback);
+  }
+
+  mql.addListener(callback);
+  return () => mql.removeListener(callback);
+}
+
+function getSnapshot(): boolean {
+  return getMediaQueryList()?.matches ?? false;
+}
+
+function getServerSnapshot(): boolean {
+  return false;
+}
 
 /**
  * Returns true only when the active primary input device supports hover and fine pointer
- * (i.e. mouse/trackpad on desktop), allowing touch devices to skip hover-only effects.
+ * (i.e. mouse/trackpad on desktop), using a single shared MediaQueryList subscription.
  */
 export function usePointerFine(): boolean {
-  const [isPointerFine, setIsPointerFine] = useState(false);
-
-  useEffect(() => {
-    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
-      return;
-    }
-
-    const mediaQuery = window.matchMedia('(pointer: fine) and (hover: hover)');
-    const updateMatch = () => setIsPointerFine(mediaQuery.matches);
-
-    updateMatch();
-
-    if (typeof mediaQuery.addEventListener === 'function') {
-      mediaQuery.addEventListener('change', updateMatch);
-      return () => mediaQuery.removeEventListener('change', updateMatch);
-    }
-
-    mediaQuery.addListener(updateMatch);
-    return () => mediaQuery.removeListener(updateMatch);
-  }, []);
-
-  return isPointerFine;
+  return useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
 }

@@ -38,7 +38,7 @@ export function Experience() {
             {/* Timeline Node Marker */}
             <div
               aria-hidden="true"
-              className="absolute top-7 left-0 flex h-4 w-4 items-center justify-center rounded-full border-2 border-accent-cyan bg-bg-primary shadow-[0_0_16px_rgba(34,211,238,0.65)] sm:left-[3px] sm:h-5 sm:w-5"
+              className="absolute top-7 left-0 flex h-4 w-4 items-center justify-center rounded-full border-2 border-accent-cyan bg-bg-primary shadow-[0_0_16px_rgba(34,211,238,0.65)] sm:left-[2px] sm:h-5 sm:w-5"
             >
               <span className="h-1.5 w-1.5 rounded-full bg-accent-cyan" />
             </div>
@@ -57,7 +57,7 @@ export function Experience() {
 
                 <div className="relative z-10">
                   <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-                    <span className="inline-flex items-center gap-2 rounded-full border border-accent-purple/35 bg-accent-purple/12 px-3.5 py-1 text-xs font-semibold tracking-wider uppercase text-accent-purple">
+                    <span className="inline-flex items-center gap-2 rounded-full border border-accent-purple/35 bg-accent-purple/12 px-3.5 py-1 text-xs font-semibold tracking-wider uppercase text-violet-300">
                       <Briefcase className="h-3.5 w-3.5" aria-hidden="true" />
                       {internship.typeLabel}
                     </span>

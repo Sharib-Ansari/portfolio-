@@ -1,6 +1,10 @@
+import { motion, useReducedMotion } from 'motion/react';
 import { Code2, Cpu, FolderGit2, GraduationCap, Layers, Server, Target } from 'lucide-react';
 import { portfolioData, type DevelopmentInterest } from '../../data/portfolio';
+import { usePointerFine } from '../../hooks/usePointerFine';
 import { Reveal, StaggerGroup, StaggerItem } from '../motion/Reveal';
+import { SpotlightOverlay, useSpotlight } from '../motion/Spotlight';
+import { EASE_OUT_EXPO, MOTION_DURATION } from '../motion/tokens';
 import { SectionHeading } from '../ui/SectionHeading';
 
 function renderInterestIcon(icon: DevelopmentInterest['icon']) {
@@ -16,7 +20,45 @@ function renderInterestIcon(icon: DevelopmentInterest['icon']) {
   }
 }
 
+function InterestCard({
+  interest,
+  hoverEnabled,
+}: {
+  interest: DevelopmentInterest;
+  hoverEnabled: boolean;
+}) {
+  const spotlight = useSpotlight<HTMLDivElement>();
+
+  return (
+    <motion.div
+      ref={spotlight.ref}
+      onPointerMove={spotlight.onPointerMove}
+      data-cursor="card"
+      whileHover={hoverEnabled ? { y: -3 } : undefined}
+      transition={{ duration: MOTION_DURATION.card, ease: EASE_OUT_EXPO }}
+      className="surface-card-interactive group group/spotlight relative flex h-full flex-col justify-between overflow-hidden p-6"
+    >
+      <SpotlightOverlay variant="prism" size={280} alpha={0.11} />
+      <div className="relative z-10">
+        <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl border border-white/10 bg-bg-secondary transition-all duration-300 group-hover:scale-105 group-hover:border-accent-purple/40 group-hover:shadow-[0_0_18px_-6px_rgba(139,92,246,0.45)]">
+          {renderInterestIcon(interest.icon)}
+        </div>
+        <h3 className="font-display mb-2 text-lg font-semibold text-text-primary">
+          {interest.title}
+        </h3>
+        <p className="text-sm leading-relaxed text-text-secondary">
+          {interest.description}
+        </p>
+      </div>
+    </motion.div>
+  );
+}
+
 export function About() {
+  const shouldReduceMotion = useReducedMotion() ?? false;
+  const isPointerFine = usePointerFine();
+  const hoverEnabled = isPointerFine && !shouldReduceMotion;
+
   return (
     <section id="about" aria-labelledby="about-heading" className="section-spacing relative">
       <div className="container-portfolio">
@@ -114,19 +156,10 @@ export function About() {
             <StaggerGroup className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               {portfolioData.about.interests.map((interest) => (
                 <StaggerItem key={interest.id}>
-                  <div className="surface-card-interactive group flex h-full flex-col justify-between p-6">
-                    <div>
-                      <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl border border-white/10 bg-bg-secondary transition-transform duration-300 group-hover:scale-105 group-hover:border-accent-purple/40">
-                        {renderInterestIcon(interest.icon)}
-                      </div>
-                      <h3 className="font-display mb-2 text-lg font-semibold text-text-primary">
-                        {interest.title}
-                      </h3>
-                      <p className="text-sm leading-relaxed text-text-secondary">
-                        {interest.description}
-                      </p>
-                    </div>
-                  </div>
+                  <InterestCard
+                    interest={interest}
+                    hoverEnabled={hoverEnabled}
+                  />
                 </StaggerItem>
               ))}
             </StaggerGroup>
