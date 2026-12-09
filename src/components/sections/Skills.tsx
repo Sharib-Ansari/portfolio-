@@ -22,6 +22,7 @@ import {
   Terminal,
   Wrench,
 } from 'lucide-react';
+import { useTheme } from '../../context/ThemeContext';
 import {
   portfolioData,
   type SkillCategoryGroup,
@@ -52,62 +53,62 @@ function getCategoryIcon(id: SkillCategoryId) {
   }
 }
 
-function getSkillIcon(skillId: string) {
+function getSkillIcon(skillId: string, isLight: boolean) {
   const cls =
-    'h-4 w-4 shrink-0 transition-transform duration-200 group-hover/chip:scale-110 motion-reduce:group-hover/chip:scale-100';
+    'h-4 w-4 shrink-0 transition-transform duration-200 group-hover/chip:scale-115 group-hover/chip:-rotate-6 motion-reduce:group-hover/chip:scale-100 motion-reduce:group-hover/chip:rotate-0';
   switch (skillId) {
     case 'java':
-      return <Braces className={`${cls} text-orange-400`} aria-hidden="true" />;
+      return <Braces className={`${cls} ${isLight ? 'text-orange-600' : 'text-orange-400'}`} aria-hidden="true" />;
     case 'javascript':
-      return <FileCode2 className={`${cls} text-yellow-400`} aria-hidden="true" />;
+      return <FileCode2 className={`${cls} ${isLight ? 'text-amber-600' : 'text-yellow-400'}`} aria-hidden="true" />;
     case 'python':
-      return <Terminal className={`${cls} text-sky-400`} aria-hidden="true" />;
+      return <Terminal className={`${cls} ${isLight ? 'text-sky-600' : 'text-sky-400'}`} aria-hidden="true" />;
     case 'php':
-      return <Code2 className={`${cls} text-indigo-400`} aria-hidden="true" />;
+      return <Code2 className={`${cls} ${isLight ? 'text-indigo-600' : 'text-indigo-400'}`} aria-hidden="true" />;
     case 'html':
-      return <Globe className={`${cls} text-orange-400`} aria-hidden="true" />;
+      return <Globe className={`${cls} ${isLight ? 'text-orange-600' : 'text-orange-400'}`} aria-hidden="true" />;
     case 'css':
-      return <Palette className={`${cls} text-sky-400`} aria-hidden="true" />;
+      return <Palette className={`${cls} ${isLight ? 'text-sky-600' : 'text-sky-400'}`} aria-hidden="true" />;
     case 'bootstrap':
-      return <Layout className={`${cls} text-purple-400`} aria-hidden="true" />;
+      return <Layout className={`${cls} ${isLight ? 'text-purple-600' : 'text-purple-400'}`} aria-hidden="true" />;
     case 'react':
-      return <Layers className={`${cls} text-cyan-400`} aria-hidden="true" />;
+      return <Layers className={`${cls} ${isLight ? 'text-cyan-600' : 'text-cyan-400'}`} aria-hidden="true" />;
     case 'nodejs':
-      return <Server className={`${cls} text-emerald-400`} aria-hidden="true" />;
+      return <Server className={`${cls} ${isLight ? 'text-emerald-600' : 'text-emerald-400'}`} aria-hidden="true" />;
     case 'expressjs':
-      return <Braces className={`${cls} text-zinc-300`} aria-hidden="true" />;
+      return <Braces className={`${cls} text-text-secondary`} aria-hidden="true" />;
     case 'mongodb':
-      return <Database className={`${cls} text-emerald-400`} aria-hidden="true" />;
+      return <Database className={`${cls} ${isLight ? 'text-emerald-600' : 'text-emerald-400'}`} aria-hidden="true" />;
     case 'mysql':
-      return <Database className={`${cls} text-sky-400`} aria-hidden="true" />;
+      return <Database className={`${cls} ${isLight ? 'text-sky-600' : 'text-sky-400'}`} aria-hidden="true" />;
     case 'git':
-      return <GitBranch className={`${cls} text-orange-400`} aria-hidden="true" />;
+      return <GitBranch className={`${cls} ${isLight ? 'text-orange-600' : 'text-orange-400'}`} aria-hidden="true" />;
     case 'github':
-      return <Github className={`${cls} text-zinc-200`} aria-hidden="true" />;
+      return <Github className={`${cls} text-text-primary`} aria-hidden="true" />;
     case 'vscode':
-      return <FileCode2 className={`${cls} text-blue-400`} aria-hidden="true" />;
+      return <FileCode2 className={`${cls} ${isLight ? 'text-blue-600' : 'text-blue-400'}`} aria-hidden="true" />;
     case 'linux':
-      return <Terminal className={`${cls} text-amber-300`} aria-hidden="true" />;
+      return <Terminal className={`${cls} ${isLight ? 'text-amber-600' : 'text-amber-300'}`} aria-hidden="true" />;
     case 'aws':
-      return <Cloud className={`${cls} text-amber-400`} aria-hidden="true" />;
+      return <Cloud className={`${cls} ${isLight ? 'text-amber-600' : 'text-amber-400'}`} aria-hidden="true" />;
     case 'docker':
-      return <Box className={`${cls} text-sky-400`} aria-hidden="true" />;
+      return <Box className={`${cls} ${isLight ? 'text-sky-600' : 'text-sky-400'}`} aria-hidden="true" />;
     case 'dsa':
-      return <Braces className={`${cls} text-accent-purple`} aria-hidden="true" />;
+      return <Braces className={`${cls} text-accent-purple-text`} aria-hidden="true" />;
     case 'oop':
-      return <Layers className={`${cls} text-accent-blue`} aria-hidden="true" />;
+      return <Layers className={`${cls} text-accent-blue-text`} aria-hidden="true" />;
     case 'dbms':
-      return <Database className={`${cls} text-accent-cyan`} aria-hidden="true" />;
+      return <Database className={`${cls} text-accent-cyan-text`} aria-hidden="true" />;
     case 'os':
-      return <HardDrive className={`${cls} text-accent-purple`} aria-hidden="true" />;
+      return <HardDrive className={`${cls} text-accent-purple-text`} aria-hidden="true" />;
     case 'cn':
-      return <Network className={`${cls} text-accent-blue`} aria-hidden="true" />;
+      return <Network className={`${cls} text-accent-blue-text`} aria-hidden="true" />;
     case 'devops-fundamentals':
-      return <Wrench className={`${cls} text-accent-cyan`} aria-hidden="true" />;
+      return <Wrench className={`${cls} text-accent-cyan-text`} aria-hidden="true" />;
     case 'cloud-fundamentals':
-      return <Cloud className={`${cls} text-accent-blue`} aria-hidden="true" />;
+      return <Cloud className={`${cls} text-accent-blue-text`} aria-hidden="true" />;
     default:
-      return <BookOpen className={`${cls} text-accent-cyan`} aria-hidden="true" />;
+      return <BookOpen className={`${cls} text-accent-cyan-text`} aria-hidden="true" />;
   }
 }
 
@@ -116,20 +117,20 @@ function getAccentClasses(accent: SkillCategoryGroup['accent']) {
     case 'purple':
       return {
         iconBox:
-          'border-accent-purple/30 bg-accent-purple/12 text-accent-purple group-hover:border-accent-purple/60 group-hover:shadow-[0_0_18px_-6px_rgba(139,92,246,0.55)]',
-        topLine: 'from-accent-purple/80 via-accent-purple/25 to-transparent',
+          'border-accent-purple/30 bg-accent-purple/12 text-accent-purple-text group-hover:border-accent-purple/60 group-hover:shadow-[0_0_18px_-6px_var(--glow)]',
+        topLine: 'from-accent-purple/85 via-accent-purple/30 to-transparent',
       };
     case 'blue':
       return {
         iconBox:
-          'border-accent-blue/30 bg-accent-blue/12 text-accent-blue group-hover:border-accent-blue/60 group-hover:shadow-[0_0_18px_-6px_rgba(56,189,248,0.55)]',
-        topLine: 'from-accent-blue/80 via-accent-blue/25 to-transparent',
+          'border-accent-blue/30 bg-accent-blue/12 text-accent-blue-text group-hover:border-accent-blue/60 group-hover:shadow-[0_0_18px_-6px_rgba(56,189,248,0.45)]',
+        topLine: 'from-accent-blue/85 via-accent-blue/30 to-transparent',
       };
     case 'cyan':
       return {
         iconBox:
-          'border-accent-cyan/30 bg-accent-cyan/12 text-accent-cyan group-hover:border-accent-cyan/60 group-hover:shadow-[0_0_18px_-6px_rgba(34,211,238,0.55)]',
-        topLine: 'from-accent-cyan/80 via-accent-cyan/25 to-transparent',
+          'border-accent-cyan/30 bg-accent-cyan/12 text-accent-cyan-text group-hover:border-accent-cyan/60 group-hover:shadow-[0_0_18px_-6px_var(--glow-cyan)]',
+        topLine: 'from-accent-cyan/85 via-accent-cyan/30 to-transparent',
       };
   }
 }
@@ -137,9 +138,13 @@ function getAccentClasses(accent: SkillCategoryGroup['accent']) {
 function SkillCategoryCard({
   category,
   hoverEnabled,
+  shouldReduceMotion,
+  isLight,
 }: {
   category: SkillCategoryGroup;
   hoverEnabled: boolean;
+  shouldReduceMotion: boolean;
+  isLight: boolean;
 }) {
   const spotlight = useSpotlight<HTMLElement>();
   const accent = getAccentClasses(category.accent);
@@ -149,22 +154,26 @@ function SkillCategoryCard({
       ref={spotlight.ref}
       onPointerMove={spotlight.onPointerMove}
       data-cursor="card"
-      whileHover={hoverEnabled ? { y: -3 } : undefined}
+      whileHover={hoverEnabled ? { y: -4 } : undefined}
       transition={{ duration: MOTION_DURATION.card, ease: EASE_OUT_EXPO }}
       className="surface-card-interactive group group/spotlight relative flex h-full flex-col overflow-hidden p-6 sm:p-7"
     >
-      <SpotlightOverlay variant={category.accent} size={340} alpha={0.13} />
+      <SpotlightOverlay variant={category.accent} size={340} alpha={0.14} />
 
-      {/* Subtle top category highlight line */}
-      <div
+      {/* Animated top category highlight line */}
+      <motion.div
         aria-hidden="true"
-        className={`pointer-events-none absolute inset-x-0 top-0 z-10 h-[2px] bg-gradient-to-r opacity-75 transition-opacity duration-300 group-hover:opacity-100 ${accent.topLine}`}
+        initial={shouldReduceMotion ? { opacity: 0.75 } : { scaleX: 0, opacity: 0 }}
+        whileInView={{ scaleX: 1, opacity: 0.8 }}
+        viewport={{ once: true, amount: 'some' }}
+        transition={{ duration: shouldReduceMotion ? 0.16 : 0.65, ease: EASE_OUT_EXPO }}
+        className={`pointer-events-none absolute inset-x-0 top-0 z-10 h-[2px] origin-left bg-gradient-to-r transition-opacity duration-300 group-hover:opacity-100 ${accent.topLine}`}
       />
 
       <div className="relative z-10 mb-5 flex items-start justify-between gap-3">
         <div className="flex items-start gap-3.5">
           <span
-            className={`mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border transition-all duration-200 group-hover:scale-105 motion-reduce:group-hover:scale-100 ${accent.iconBox}`}
+            className={`mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border transition-all duration-250 group-hover:scale-108 group-hover:rotate-3 motion-reduce:group-hover:scale-100 motion-reduce:group-hover:rotate-0 ${accent.iconBox}`}
           >
             {getCategoryIcon(category.id)}
           </span>
@@ -180,21 +189,31 @@ function SkillCategoryCard({
       </div>
 
       <ul className="relative z-10 mt-auto flex flex-wrap gap-2.5">
-        {category.items.map((skill) => (
-          <li key={skill.id}>
-            <div className="group/chip flex items-center gap-2 rounded-xl border border-white/10 bg-bg-secondary/90 px-3.5 py-2 transition-all duration-200 hover:-translate-y-0.5 hover:border-white/24 hover:bg-bg-elevated hover:shadow-[0_8px_20px_-12px_rgba(56,189,248,0.4)] motion-reduce:hover:translate-y-0">
-              {getSkillIcon(skill.id)}
+        {category.items.map((skill, idx) => (
+          <motion.li
+            key={skill.id}
+            initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.9, y: 8 }}
+            whileInView={{ opacity: 1, scale: 1, y: 0 }}
+            viewport={{ once: true, amount: 'some' }}
+            transition={{
+              duration: shouldReduceMotion ? 0.14 : 0.36,
+              delay: shouldReduceMotion ? 0 : idx * 0.04,
+              ease: EASE_OUT_EXPO,
+            }}
+          >
+            <div className="group/chip flex items-center gap-2 rounded-xl border border-border-subtle bg-[var(--chip-bg)] px-3.5 py-2 transition-all duration-200 hover:-translate-y-0.5 hover:border-accent-cyan/45 hover:bg-[var(--chip-hover-bg)] hover:shadow-[0_8px_20px_-12px_var(--glow-cyan)] motion-reduce:hover:translate-y-0">
+              {getSkillIcon(skill.id, isLight)}
               <span className="text-sm font-medium text-text-primary">
                 {skill.name}
               </span>
               {skill.learningStatus && (
-                <span className="inline-flex items-center gap-1 rounded-full border border-accent-cyan/30 bg-accent-cyan/10 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-accent-cyan">
+                <span className="inline-flex items-center gap-1 rounded-full border border-accent-cyan/35 bg-accent-cyan/12 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-accent-cyan-text">
                   <Sparkles className="h-2.5 w-2.5" aria-hidden="true" />
                   {skill.learningStatus}
                 </span>
               )}
             </div>
-          </li>
+          </motion.li>
         ))}
       </ul>
     </motion.article>
@@ -204,9 +223,11 @@ function SkillCategoryCard({
 type TabOption = 'all' | SkillCategoryId;
 
 export function Skills() {
+  const { theme } = useTheme();
   const shouldReduceMotion = useReducedMotion() ?? false;
   const isPointerFine = usePointerFine();
   const hoverEnabled = isPointerFine && !shouldReduceMotion;
+  const isLight = theme === 'light';
 
   const [selectedCategory, setSelectedCategory] = useState<TabOption>('all');
   const [hasFiltered, setHasFiltered] = useState(false);
@@ -274,7 +295,7 @@ export function Skills() {
     <section
       id="skills"
       aria-labelledby="skills-heading"
-      className="section-spacing relative border-y border-border-soft bg-bg-secondary/45"
+      className="section-spacing relative border-y border-border-soft bg-bg-secondary/50"
     >
       <div className="container-portfolio">
         <SectionHeading
@@ -286,7 +307,7 @@ export function Skills() {
         />
 
         {/* Category Filter Tabs with Roving Tabindex & Arrow Key Support */}
-        <Reveal delay={0.05} className="mb-10">
+        <Reveal variant="scale" delay={0.05} className="mb-10">
           <div
             role="tablist"
             aria-label="Filter technical skills by category"
@@ -306,20 +327,21 @@ export function Skills() {
                   tabIndex={active ? 0 : -1}
                   aria-selected={active}
                   aria-controls="skills-tabpanel"
+                  whileHover={hoverEnabled && !active ? { y: -1 } : undefined}
                   whileTap={shouldReduceMotion ? undefined : { scale: 0.97 }}
                   onClick={() => handleSelectCategory(tab.id)}
                   onKeyDown={(event) => handleTabKeyDown(event, index)}
                   className={`relative min-h-10 rounded-full border px-4 py-2 text-xs font-medium transition-colors duration-200 sm:min-h-9 sm:py-1.5 sm:text-sm ${
                     active
-                      ? 'border-accent-cyan/50 text-text-primary'
-                      : 'border-white/10 bg-bg-card/65 text-text-secondary hover:border-white/20 hover:text-text-primary'
+                      ? 'border-accent-cyan/55 text-text-primary'
+                      : 'border-border-subtle bg-bg-card/80 text-text-secondary hover:border-accent-purple/35 hover:text-text-primary'
                   }`}
                 >
                   {active && (
                     <motion.span
                       layoutId="skills-active-tab"
                       transition={shouldReduceMotion ? { duration: 0 } : SPRING_NAV_PILL}
-                      className="absolute inset-0 -z-10 rounded-full bg-gradient-to-r from-accent-purple/28 via-accent-blue/22 to-accent-cyan/28 shadow-[0_0_20px_-8px_rgba(34,211,238,0.45)]"
+                      className="absolute inset-0 -z-10 rounded-full bg-gradient-to-r from-accent-purple/24 via-accent-blue/18 to-accent-cyan/24 shadow-[0_0_20px_-8px_var(--glow-cyan)]"
                     />
                   )}
                   <span className="relative z-10">{tab.label}</span>
@@ -336,7 +358,7 @@ export function Skills() {
           aria-labelledby={`skills-tab-${selectedCategory}`}
         >
           {!hasFiltered ? (
-            <StaggerGroup className={gridClassName}>
+            <StaggerGroup staggerDelay={0.08} className={gridClassName}>
               {visibleCategories.map((category) => {
                 const isCoreCsFullSpan =
                   selectedCategory === 'all' && category.id === 'core-cs';
@@ -344,11 +366,14 @@ export function Skills() {
                 return (
                   <StaggerItem
                     key={category.id}
+                    variant="blur"
                     className={isCoreCsFullSpan ? 'md:col-span-2 xl:col-span-2' : ''}
                   >
                     <SkillCategoryCard
                       category={category}
                       hoverEnabled={hoverEnabled}
+                      shouldReduceMotion={shouldReduceMotion}
+                      isLight={isLight}
                     />
                   </StaggerItem>
                 );
@@ -358,11 +383,19 @@ export function Skills() {
             <AnimatePresence mode="wait">
               <motion.div
                 key={selectedCategory}
-                initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: -8 }}
+                initial={
+                  shouldReduceMotion
+                    ? { opacity: 0 }
+                    : { opacity: 0, scale: 0.98, y: 10 }
+                }
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                exit={
+                  shouldReduceMotion
+                    ? { opacity: 0 }
+                    : { opacity: 0, scale: 0.98, y: -8 }
+                }
                 transition={{
-                  duration: shouldReduceMotion ? 0.12 : MOTION_DURATION.fast,
+                  duration: shouldReduceMotion ? 0.12 : MOTION_DURATION.button,
                   ease: EASE_OUT_EXPO,
                 }}
                 className={gridClassName}
@@ -379,6 +412,8 @@ export function Skills() {
                       <SkillCategoryCard
                         category={category}
                         hoverEnabled={hoverEnabled}
+                        shouldReduceMotion={shouldReduceMotion}
+                        isLight={isLight}
                       />
                     </div>
                   );

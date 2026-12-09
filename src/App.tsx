@@ -1,4 +1,5 @@
 import { MotionConfig } from 'motion/react';
+import { ThemeProvider } from './context/ThemeContext';
 import { AmbientBackground } from './components/layout/AmbientBackground';
 import { BackToTop } from './components/layout/BackToTop';
 import { Footer } from './components/layout/Footer';
@@ -44,8 +45,10 @@ function PortfolioShell() {
 
 export default function App() {
   return (
-    <MotionConfig reducedMotion="user">
-      <PortfolioShell />
-    </MotionConfig>
+    <ThemeProvider>
+      <MotionConfig reducedMotion="user">
+        <PortfolioShell />
+      </MotionConfig>
+    </ThemeProvider>
   );
 }

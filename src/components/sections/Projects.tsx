@@ -9,7 +9,11 @@ export function Projects() {
   const secondaryProjects = portfolioData.projects.items.filter((p) => !p.featured);
 
   return (
-    <section id="projects" aria-labelledby="projects-heading" className="section-spacing relative">
+    <section
+      id="projects"
+      aria-labelledby="projects-heading"
+      className="section-spacing relative overflow-x-clip"
+    >
       <div className="container-portfolio">
         <SectionHeading
           id="projects-heading"
@@ -22,9 +26,13 @@ export function Projects() {
         {featuredProject && <FeaturedProject project={featuredProject} />}
 
         {secondaryProjects.length > 0 && (
-          <StaggerGroup className="grid grid-cols-1 gap-7 lg:grid-cols-2">
+          <StaggerGroup staggerDelay={0.12} className="grid grid-cols-1 gap-7 lg:grid-cols-2">
             {secondaryProjects.map((project, index) => (
-              <StaggerItem key={project.id} className="flex">
+              <StaggerItem
+                key={project.id}
+                variant={index % 2 === 0 ? 'left' : 'right'}
+                className="flex"
+              >
                 <ProjectCard project={project} index={index} />
               </StaggerItem>
             ))}

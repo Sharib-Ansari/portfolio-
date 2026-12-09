@@ -12,7 +12,8 @@ import profilePhoto from '../../assets/profile.jpg';
 import { portfolioData } from '../../data/portfolio';
 import { usePointerFine } from '../../hooks/usePointerFine';
 import { MagneticButton } from '../motion/MagneticButton';
-import { EASE_OUT_EXPO } from '../motion/Reveal';
+import { TextReveal } from '../motion/TextReveal';
+import { EASE_OUT_EXPO, MOTION_DURATION } from '../motion/tokens';
 
 function useRoleCycle(roles: string[], disabled: boolean) {
   const [index, setIndex] = useState(0);
@@ -47,10 +48,10 @@ export function Hero() {
   const smoothX = useSpring(pointerX, { stiffness: 140, damping: 22, mass: 0.5 });
   const smoothY = useSpring(pointerY, { stiffness: 140, damping: 22, mass: 0.5 });
 
-  const frameRotateY = useTransform(smoothX, [-0.5, 0.5], [-2.5, 2.5]);
-  const frameRotateX = useTransform(smoothY, [-0.5, 0.5], [2.5, -2.5]);
-  const glowShiftX = useTransform(smoothX, [-0.5, 0.5], [-16, 16]);
-  const glowShiftY = useTransform(smoothY, [-0.5, 0.5], [-16, 16]);
+  const frameRotateY = useTransform(smoothX, [-0.5, 0.5], [-3, 3]);
+  const frameRotateX = useTransform(smoothY, [-0.5, 0.5], [3, -3]);
+  const glowShiftX = useTransform(smoothX, [-0.5, 0.5], [-18, 18]);
+  const glowShiftY = useTransform(smoothY, [-0.5, 0.5], [-18, 18]);
 
   const handlePortraitPointerMove = (event: MouseEvent<HTMLDivElement>) => {
     if (!parallaxEnabled) {
@@ -68,6 +69,24 @@ export function Hero() {
     pointerY.set(0);
   };
 
+  const pillars = [
+    {
+      title: portfolioData.hero.focusPillars.primaryTitle,
+      sub: portfolioData.hero.focusPillars.primarySub,
+      border: false,
+    },
+    {
+      title: portfolioData.hero.focusPillars.stackTitle,
+      sub: portfolioData.hero.focusPillars.stackSub,
+      border: true,
+    },
+    {
+      title: portfolioData.hero.focusPillars.projectsTitle,
+      sub: portfolioData.hero.focusPillars.projectsSub,
+      border: true,
+    },
+  ];
+
   return (
     <section
       id="home"
@@ -78,12 +97,20 @@ export function Hero() {
         <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-10 xl:gap-14">
           {/* LEFT COLUMN — PERSONAL INTRODUCTION */}
           <div className="min-w-0 lg:col-span-7">
-            {/* Availability / Intro Badge */}
+            {/* Staggered Availability Badge */}
             <motion.div
-              initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: shouldReduceMotion ? 0.2 : 0.42, ease: EASE_OUT_EXPO }}
-              className="mb-5 inline-flex max-w-full items-center gap-2 rounded-full border border-white/12 bg-bg-card/85 px-3.5 py-1.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] backdrop-blur-md sm:mb-6 sm:gap-2.5 sm:px-4"
+              initial={
+                shouldReduceMotion
+                  ? { opacity: 0 }
+                  : { opacity: 0, y: 12, scale: 0.94, filter: 'blur(6px)' }
+              }
+              animate={
+                shouldReduceMotion
+                  ? { opacity: 1 }
+                  : { opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' }
+              }
+              transition={{ duration: shouldReduceMotion ? 0.2 : 0.48, ease: EASE_OUT_EXPO }}
+              className="mb-5 inline-flex max-w-full items-center gap-2 rounded-full border border-border-subtle bg-bg-card/85 px-3.5 py-1.5 shadow-[var(--shadow)] backdrop-blur-md sm:mb-6 sm:gap-2.5 sm:px-4"
             >
               <span className="relative flex h-2 w-2 shrink-0" aria-hidden="true">
                 {!shouldReduceMotion && (
@@ -96,81 +123,78 @@ export function Hero() {
               </span>
             </motion.div>
 
-            {/* Personal Intro Greeting */}
+            {/* Personal Intro Greeting (Blur-to-Sharp Entrance) */}
             <motion.p
-              initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
+              initial={
+                shouldReduceMotion
+                  ? { opacity: 0 }
+                  : { opacity: 0, x: -16, filter: 'blur(6px)' }
+              }
+              animate={
+                shouldReduceMotion
+                  ? { opacity: 1 }
+                  : { opacity: 1, x: 0, filter: 'blur(0px)' }
+              }
               transition={{
-                duration: shouldReduceMotion ? 0.2 : 0.42,
-                delay: shouldReduceMotion ? 0 : 0.06,
+                duration: shouldReduceMotion ? 0.2 : 0.48,
+                delay: shouldReduceMotion ? 0 : 0.08,
                 ease: EASE_OUT_EXPO,
               }}
-              className="mb-3 font-jakarta text-base font-semibold tracking-wide text-accent-blue sm:text-lg"
+              className="mb-3 font-jakarta text-base font-semibold tracking-wide text-accent-blue-text sm:text-lg"
             >
               {portfolioData.hero.greeting} {portfolioData.hero.name}.
             </motion.p>
 
-            {/* Bold Masked Editorial Display Headline */}
-            <h1 className="font-display mb-6 text-[1.9rem] font-bold leading-[1.08] tracking-[-0.03em] text-text-primary sm:text-5xl md:text-6xl xl:text-[4.25rem]">
-              <span className="block overflow-hidden pb-1">
-                <motion.span
-                  className="block"
-                  initial={shouldReduceMotion ? { opacity: 0 } : { y: '105%', opacity: 0 }}
-                  animate={{ y: '0%', opacity: 1 }}
-                  transition={{
-                    duration: shouldReduceMotion ? 0.2 : 0.54,
-                    delay: shouldReduceMotion ? 0 : 0.1,
-                    ease: EASE_OUT_EXPO,
-                  }}
-                >
-                  {portfolioData.hero.headlinePrimary}
-                </motion.span>
+            {/* Word-by-Word Masked Editorial Display Headline */}
+            <h1 className="font-display mb-6 text-[1.95rem] font-bold leading-[1.08] tracking-[-0.03em] text-text-primary sm:text-5xl md:text-6xl xl:text-[4.25rem]">
+              <span className="block pb-1">
+                <TextReveal
+                  text={portfolioData.hero.headlinePrimary}
+                  trigger="mount"
+                  delay={0.12}
+                  wordDelay={0.055}
+                />
               </span>
-              <span className="block overflow-hidden pb-1">
-                <motion.span
-                  className="text-gradient block"
-                  initial={shouldReduceMotion ? { opacity: 0 } : { y: '105%', opacity: 0 }}
-                  animate={{ y: '0%', opacity: 1 }}
-                  transition={{
-                    duration: shouldReduceMotion ? 0.2 : 0.58,
-                    delay: shouldReduceMotion ? 0 : 0.16,
-                    ease: EASE_OUT_EXPO,
-                  }}
-                >
-                  {portfolioData.hero.headlineAccent}
-                </motion.span>
+              <span className="block pb-1">
+                <TextReveal
+                  text={portfolioData.hero.headlineAccent}
+                  trigger="mount"
+                  delay={0.26}
+                  wordDelay={0.065}
+                  wordClassName="text-gradient"
+                />
               </span>
             </h1>
 
             {/* Animated Professional Role Strip */}
             <motion.div
-              initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 12 }}
+              initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{
-                duration: shouldReduceMotion ? 0.2 : 0.45,
-                delay: shouldReduceMotion ? 0 : 0.22,
+                duration: shouldReduceMotion ? 0.2 : 0.48,
+                delay: shouldReduceMotion ? 0 : 0.34,
                 ease: EASE_OUT_EXPO,
               }}
               className="mb-5 flex flex-wrap items-center gap-2.5 text-sm font-medium text-text-secondary sm:mb-6 sm:text-lg"
             >
-              <Sparkles className="h-4 w-4 shrink-0 text-accent-purple" aria-hidden="true" />
+              <Sparkles className="h-4 w-4 shrink-0 text-accent-purple-text" aria-hidden="true" />
               <span>Focused as</span>
-              <span className="relative inline-flex min-h-[2.25rem] min-w-[min(100%,15rem)] items-center overflow-hidden rounded-lg border border-white/12 bg-bg-card/90 px-3 py-1 font-display text-sm font-semibold text-text-primary sm:min-w-[17rem] sm:px-3.5 sm:text-base">
+              <span className="relative inline-flex min-h-[2.25rem] min-w-[min(100%,15rem)] items-center overflow-hidden rounded-lg border border-border-subtle bg-bg-card/90 px-3 py-1 font-display text-sm font-semibold text-text-primary shadow-[var(--shadow)] sm:min-w-[17rem] sm:px-3.5 sm:text-base">
                 <AnimatePresence mode="wait" initial={false}>
                   <motion.span
                     key={activeRole}
                     initial={
                       shouldReduceMotion
                         ? { opacity: 0 }
-                        : { opacity: 0, y: 10, filter: 'blur(4px)' }
+                        : { opacity: 0, y: 12, filter: 'blur(5px)' }
                     }
                     animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
                     exit={
                       shouldReduceMotion
                         ? { opacity: 0 }
-                        : { opacity: 0, y: -10, filter: 'blur(4px)' }
+                        : { opacity: 0, y: -12, filter: 'blur(5px)' }
                     }
-                    transition={{ duration: shouldReduceMotion ? 0.12 : 0.28, ease: EASE_OUT_EXPO }}
+                    transition={{ duration: shouldReduceMotion ? 0.12 : 0.3, ease: EASE_OUT_EXPO }}
                     className="inline-block"
                   >
                     {activeRole}
@@ -181,11 +205,19 @@ export function Hero() {
 
             {/* Supporting Description */}
             <motion.p
-              initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
+              initial={
+                shouldReduceMotion
+                  ? { opacity: 0 }
+                  : { opacity: 0, y: 14, filter: 'blur(4px)' }
+              }
+              animate={
+                shouldReduceMotion
+                  ? { opacity: 1 }
+                  : { opacity: 1, y: 0, filter: 'blur(0px)' }
+              }
               transition={{
-                duration: shouldReduceMotion ? 0.2 : 0.48,
-                delay: shouldReduceMotion ? 0 : 0.28,
+                duration: shouldReduceMotion ? 0.2 : 0.52,
+                delay: shouldReduceMotion ? 0 : 0.4,
                 ease: EASE_OUT_EXPO,
               }}
               className="mb-8 max-w-xl text-base leading-relaxed text-text-secondary sm:mb-9 sm:text-lg"
@@ -193,112 +225,149 @@ export function Hero() {
               {portfolioData.hero.tagline}
             </motion.p>
 
-            {/* CTA Buttons & Conditional Verified Social Icons */}
-            <motion.div
-              initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 14 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{
-                duration: shouldReduceMotion ? 0.2 : 0.48,
-                delay: shouldReduceMotion ? 0 : 0.34,
-                ease: EASE_OUT_EXPO,
-              }}
-              className="flex flex-wrap items-center gap-3 sm:gap-4"
-            >
-              <MagneticButton strength={0.18} maxOffset={6}>
-                <a
-                  href={portfolioData.hero.primaryCta.href}
-                  className="btn-primary group px-6 py-3 text-sm sm:px-7 sm:py-3.5 sm:text-base"
-                >
-                  <span>{portfolioData.hero.primaryCta.label}</span>
-                  <ArrowRight
-                    className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1"
-                    aria-hidden="true"
-                  />
-                </a>
-              </MagneticButton>
+            {/* Sequential CTA Buttons & Staggered Social Icons */}
+            <div className="flex flex-wrap items-center gap-3 sm:gap-4">
+              <motion.div
+                initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 16, scale: 0.95 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                transition={{
+                  duration: shouldReduceMotion ? 0.2 : 0.46,
+                  delay: shouldReduceMotion ? 0 : 0.46,
+                  ease: EASE_OUT_EXPO,
+                }}
+              >
+                <MagneticButton strength={0.18} maxOffset={6}>
+                  <a
+                    href={portfolioData.hero.primaryCta.href}
+                    className="btn-primary group px-6 py-3 text-sm sm:px-7 sm:py-3.5 sm:text-base"
+                  >
+                    <span>{portfolioData.hero.primaryCta.label}</span>
+                    <ArrowRight
+                      className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1"
+                      aria-hidden="true"
+                    />
+                  </a>
+                </MagneticButton>
+              </motion.div>
 
-              <MagneticButton strength={0.18} maxOffset={6}>
-                <a
-                  href={portfolioData.hero.secondaryCta.href}
-                  className="btn-secondary group px-6 py-3 text-sm sm:px-7 sm:py-3.5 sm:text-base"
-                >
-                  <Mail
-                    className="h-4 w-4 text-accent-cyan transition-transform duration-200 group-hover:scale-110"
-                    aria-hidden="true"
-                  />
-                  <span>{portfolioData.hero.secondaryCta.label}</span>
-                </a>
-              </MagneticButton>
+              <motion.div
+                initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 16, scale: 0.95 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                transition={{
+                  duration: shouldReduceMotion ? 0.2 : 0.46,
+                  delay: shouldReduceMotion ? 0 : 0.54,
+                  ease: EASE_OUT_EXPO,
+                }}
+              >
+                <MagneticButton strength={0.18} maxOffset={6}>
+                  <a
+                    href={portfolioData.hero.secondaryCta.href}
+                    className="btn-secondary group px-6 py-3 text-sm sm:px-7 sm:py-3.5 sm:text-base"
+                  >
+                    <Mail
+                      className="h-4 w-4 text-accent-cyan-text transition-transform duration-200 group-hover:scale-110"
+                      aria-hidden="true"
+                    />
+                    <span>{portfolioData.hero.secondaryCta.label}</span>
+                  </a>
+                </MagneticButton>
+              </motion.div>
 
               {verifiedSocials.length > 0 && (
                 <div className="flex items-center gap-2.5 sm:pl-1">
-                  {verifiedSocials.map((social) => (
-                    <MagneticButton key={social.id} strength={0.22} maxOffset={5}>
-                      <a
-                        href={social.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        aria-label={`${social.label} (opens in a new tab)`}
-                        className="flex h-11 w-11 items-center justify-center rounded-full border border-white/12 bg-bg-card/80 text-text-secondary transition-colors duration-200 hover:border-accent-cyan/50 hover:text-text-primary hover:shadow-[0_0_20px_-6px_rgba(34,211,238,0.4)]"
-                      >
-                        {social.id === 'github' ? (
-                          <Github className="h-4.5 w-4.5" aria-hidden="true" />
-                        ) : (
-                          <Linkedin className="h-4.5 w-4.5" aria-hidden="true" />
-                        )}
-                      </a>
-                    </MagneticButton>
+                  {verifiedSocials.map((social, idx) => (
+                    <motion.div
+                      key={social.id}
+                      initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.8, y: 12 }}
+                      animate={{ opacity: 1, scale: 1, y: 0 }}
+                      transition={{
+                        duration: shouldReduceMotion ? 0.2 : 0.42,
+                        delay: shouldReduceMotion ? 0 : 0.6 + idx * 0.08,
+                        ease: EASE_OUT_EXPO,
+                      }}
+                    >
+                      <MagneticButton strength={0.22} maxOffset={5}>
+                        <a
+                          href={social.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          aria-label={`${social.label} (opens in a new tab)`}
+                          className="group flex h-11 w-11 items-center justify-center rounded-full border border-border-subtle bg-bg-card/85 text-text-secondary shadow-[var(--shadow)] transition-all duration-200 hover:border-accent-cyan/50 hover:text-text-primary hover:shadow-[0_0_20px_-6px_var(--glow-cyan)]"
+                        >
+                          {social.id === 'github' ? (
+                            <Github
+                              className="h-4.5 w-4.5 transition-transform duration-200 group-hover:scale-110"
+                              aria-hidden="true"
+                            />
+                          ) : (
+                            <Linkedin
+                              className="h-4.5 w-4.5 transition-transform duration-200 group-hover:scale-110"
+                              aria-hidden="true"
+                            />
+                          )}
+                        </a>
+                      </MagneticButton>
+                    </motion.div>
                   ))}
                 </div>
               )}
-            </motion.div>
+            </div>
 
-            {/* Editorial Focus Strip */}
-            <motion.div
-              initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{
-                duration: shouldReduceMotion ? 0.2 : 0.48,
-                delay: shouldReduceMotion ? 0 : 0.4,
-                ease: EASE_OUT_EXPO,
-              }}
-              className="mt-10 grid grid-cols-1 gap-4 border-t border-white/10 pt-6 sm:mt-11 sm:max-w-lg sm:grid-cols-3 sm:gap-6"
-            >
-              <div>
-                <p className="font-display text-sm font-semibold text-text-primary sm:text-base">
-                  {portfolioData.hero.focusPillars.primaryTitle}
-                </p>
-                <p className="text-xs text-text-secondary">
-                  {portfolioData.hero.focusPillars.primarySub}
-                </p>
-              </div>
-              <div className="border-t border-white/10 pt-3 sm:border-t-0 sm:border-l sm:pt-0 sm:pl-6">
-                <p className="font-display text-sm font-semibold text-text-primary sm:text-base">
-                  {portfolioData.hero.focusPillars.stackTitle}
-                </p>
-                <p className="text-xs text-text-secondary">
-                  {portfolioData.hero.focusPillars.stackSub}
-                </p>
-              </div>
-              <div className="border-t border-white/10 pt-3 sm:border-t-0 sm:border-l sm:pt-0 sm:pl-6">
-                <p className="font-display text-sm font-semibold text-text-primary sm:text-base">
-                  {portfolioData.hero.focusPillars.projectsTitle}
-                </p>
-                <p className="text-xs text-text-secondary">
-                  {portfolioData.hero.focusPillars.projectsSub}
-                </p>
-              </div>
-            </motion.div>
+            {/* Staggered Editorial Focus Strip */}
+            <div className="mt-10 grid grid-cols-1 gap-4 border-t border-border-subtle pt-6 sm:mt-11 sm:max-w-lg sm:grid-cols-3 sm:gap-6">
+              {pillars.map((pillar, idx) => (
+                <motion.div
+                  key={pillar.title}
+                  initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 14 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{
+                    duration: shouldReduceMotion ? 0.2 : 0.48,
+                    delay: shouldReduceMotion ? 0 : 0.62 + idx * 0.08,
+                    ease: EASE_OUT_EXPO,
+                  }}
+                  className={
+                    pillar.border
+                      ? 'border-t border-border-subtle pt-3 sm:border-t-0 sm:border-l sm:pt-0 sm:pl-6'
+                      : undefined
+                  }
+                >
+                  <p className="font-display text-sm font-semibold text-text-primary sm:text-base">
+                    {pillar.title}
+                  </p>
+                  <p className="text-xs text-text-secondary">
+                    {pillar.sub}
+                  </p>
+                </motion.div>
+              ))}
+            </div>
           </div>
 
-          {/* RIGHT COLUMN — EDITORIAL PROFILE PORTRAIT */}
+          {/* RIGHT COLUMN — EDITORIAL PROFILE PORTRAIT (Clip Reveal + Gentle Float + Tilt) */}
           <div className="min-w-0 lg:col-span-5">
             <motion.div
-              initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.96, y: 16 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
+              initial={
+                shouldReduceMotion
+                  ? { opacity: 0 }
+                  : {
+                      opacity: 0,
+                      scale: 0.94,
+                      y: 22,
+                      clipPath: 'inset(8% 0% 8% 0% round 2rem)',
+                    }
+              }
+              animate={
+                shouldReduceMotion
+                  ? { opacity: 1 }
+                  : {
+                      opacity: 1,
+                      scale: 1,
+                      y: 0,
+                      clipPath: 'inset(0% 0% 0% 0% round 2rem)',
+                    }
+              }
               transition={{
-                duration: shouldReduceMotion ? 0.25 : 0.6,
-                delay: shouldReduceMotion ? 0 : 0.14,
+                duration: shouldReduceMotion ? 0.25 : 0.78,
+                delay: shouldReduceMotion ? 0 : 0.16,
                 ease: EASE_OUT_EXPO,
               }}
               onMouseMove={handlePortraitPointerMove}
@@ -316,14 +385,14 @@ export function Hero() {
                   className="absolute -top-6 -left-6 h-56 w-56 rounded-full opacity-55"
                   style={{
                     background:
-                      'radial-gradient(circle, rgba(139, 92, 246, 0.42) 0%, transparent 70%)',
+                      'radial-gradient(circle, var(--glow) 0%, transparent 70%)',
                   }}
                 />
                 <div
                   className="absolute -right-6 -bottom-6 h-60 w-60 rounded-full opacity-50"
                   style={{
                     background:
-                      'radial-gradient(circle, rgba(34, 211, 238, 0.34) 0%, transparent 70%)',
+                      'radial-gradient(circle, var(--glow-cyan) 0%, transparent 70%)',
                   }}
                 />
               </motion.div>
@@ -331,64 +400,77 @@ export function Hero() {
               {/* Subtle offset decorative architectural border frame */}
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute -inset-2.5 hidden rounded-[2.25rem] border border-white/[0.07] sm:block sm:-inset-3"
+                className="pointer-events-none absolute -inset-2.5 hidden rounded-[2.25rem] border border-border-subtle sm:block sm:-inset-3"
               />
 
-              {/* Main Gradient-Rimmed Editorial Portrait Frame */}
+              {/* Subtle Continuous Floating Wrapper */}
               <motion.div
-                style={
-                  parallaxEnabled
-                    ? {
-                        rotateX: frameRotateX,
-                        rotateY: frameRotateY,
-                        transformStyle: 'preserve-3d',
-                      }
-                    : undefined
+                animate={shouldReduceMotion ? undefined : { y: [0, -7, 0] }}
+                transition={
+                  shouldReduceMotion
+                    ? undefined
+                    : { duration: 5.8, repeat: Infinity, ease: 'easeInOut' }
                 }
-                className="relative rounded-[1.75rem] bg-gradient-to-br from-accent-purple/75 via-white/15 to-accent-cyan/70 p-[1.5px] shadow-[0_32px_90px_-24px_rgba(0,0,0,0.92)] sm:rounded-[2rem]"
               >
-                <div className="relative overflow-hidden rounded-[calc(1.75rem-1.5px)] bg-[#0A0C12] sm:rounded-[calc(2rem-1.5px)]">
-                  {/* Subtle top-right editorial label */}
-                  <div className="pointer-events-none absolute top-3.5 right-3.5 z-20 rounded-full border border-white/12 bg-bg-primary/65 px-3 py-1 backdrop-blur-md sm:top-4 sm:right-4">
-                    <span className="font-mono text-[10px] font-medium tracking-[0.18em] uppercase text-text-secondary">
-                      01 // Portfolio
-                    </span>
-                  </div>
-
-                  {/* Actual Monochrome Portrait — Unedited, Full Head & Face Preserved */}
-                  <img
-                    src={profilePhoto}
-                    alt="Sharib Ansari — Software Developer monochrome studio portrait"
-                    width={748}
-                    height={1024}
-                    loading="eager"
-                    decoding="async"
-                    fetchPriority="high"
-                    className="block aspect-[3/4] w-full object-cover object-top transition-transform duration-700"
-                  />
-
-                  {/* Controlled bottom vignette only, leaving face & collar untouched */}
-                  <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-[#08090D]/90 via-[#08090D]/35 to-transparent"
-                  />
-
-                  {/* Docked Glass Identity Caption */}
-                  <div className="absolute inset-x-2.5 bottom-2.5 z-20 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-white/12 bg-bg-secondary/82 px-3 py-2.5 backdrop-blur-md sm:inset-x-4 sm:bottom-4 sm:flex-nowrap sm:px-4 sm:py-3">
-                    <div className="min-w-0">
-                      <p className="truncate font-display text-sm font-semibold text-text-primary">
-                        {portfolioData.brand.name}
-                      </p>
-                      <p className="truncate text-[11px] text-text-secondary sm:text-xs">
-                        {portfolioData.hero.portraitCaption}
-                      </p>
+                {/* Main Gradient-Rimmed Editorial Portrait Frame */}
+                <motion.div
+                  style={
+                    parallaxEnabled
+                      ? {
+                          rotateX: frameRotateX,
+                          rotateY: frameRotateY,
+                        }
+                      : undefined
+                  }
+                  className="relative rounded-[1.75rem] bg-gradient-to-br from-accent-purple/75 via-border-strong to-accent-cyan/70 p-[1.5px] shadow-[var(--shadow-elevated)] sm:rounded-[2rem]"
+                >
+                  <div className="relative overflow-hidden rounded-[calc(1.75rem-1.5px)] bg-[var(--frame-backdrop)] sm:rounded-[calc(2rem-1.5px)]">
+                    {/* Subtle top-right editorial label */}
+                    <div className="pointer-events-none absolute top-3.5 right-3.5 z-20 rounded-full border border-border-subtle bg-[var(--surface-glass-scrolled)] px-3 py-1 backdrop-blur-md sm:top-4 sm:right-4">
+                      <span className="font-mono text-[10px] font-medium tracking-[0.18em] uppercase text-text-secondary">
+                        01 // Portfolio
+                      </span>
                     </div>
-                    <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-accent-cyan/30 bg-accent-cyan/10 px-2 py-0.5 text-[10px] font-medium text-accent-cyan sm:px-2.5 sm:py-1 sm:text-[11px]">
-                      <span className="h-1.5 w-1.5 rounded-full bg-accent-cyan" aria-hidden="true" />
-                      {portfolioData.hero.portraitLocation}
-                    </span>
+
+                    {/* Actual Monochrome Portrait — Unedited, Full Head & Face Preserved */}
+                    <img
+                      src={profilePhoto}
+                      alt="Sharib Ansari — Software Developer monochrome studio portrait"
+                      width={748}
+                      height={1024}
+                      loading="eager"
+                      decoding="async"
+                      fetchPriority="high"
+                      className="block aspect-[3/4] w-full object-cover object-top transition-transform duration-700"
+                    />
+
+                    {/* Controlled bottom vignette only, leaving face & collar untouched */}
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-x-0 bottom-0 h-32"
+                      style={{
+                        background:
+                          'linear-gradient(to top, var(--portrait-fade-from) 0%, var(--portrait-fade-mid) 58%, transparent 100%)',
+                      }}
+                    />
+
+                    {/* Docked Glass Identity Caption */}
+                    <div className="absolute inset-x-2.5 bottom-2.5 z-20 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-border-subtle bg-[var(--surface-glass-scrolled)] px-3 py-2.5 shadow-[var(--shadow)] backdrop-blur-md sm:inset-x-4 sm:bottom-4 sm:flex-nowrap sm:px-4 sm:py-3">
+                      <div className="min-w-0">
+                        <p className="truncate font-display text-sm font-semibold text-text-primary">
+                          {portfolioData.brand.name}
+                        </p>
+                        <p className="truncate text-[11px] text-text-secondary sm:text-xs">
+                          {portfolioData.hero.portraitCaption}
+                        </p>
+                      </div>
+                      <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-accent-cyan/35 bg-accent-cyan/12 px-2 py-0.5 text-[10px] font-medium text-accent-cyan-text sm:px-2.5 sm:py-1 sm:text-[11px]">
+                        <span className="h-1.5 w-1.5 rounded-full bg-accent-cyan" aria-hidden="true" />
+                        {portfolioData.hero.portraitLocation}
+                      </span>
+                    </div>
                   </div>
-                </div>
+                </motion.div>
               </motion.div>
             </motion.div>
           </div>
@@ -396,11 +478,11 @@ export function Hero() {
 
         {/* Subtle Scroll Cue (Desktop) */}
         <motion.div
-          initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 8 }}
+          initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{
             duration: shouldReduceMotion ? 0.2 : 0.5,
-            delay: shouldReduceMotion ? 0 : 0.55,
+            delay: shouldReduceMotion ? 0 : 0.72,
             ease: EASE_OUT_EXPO,
           }}
           className="mt-14 hidden justify-center lg:flex"
@@ -418,9 +500,9 @@ export function Hero() {
                   ? undefined
                   : { duration: 1.8, repeat: Infinity, ease: 'easeInOut' }
               }
-              className="flex h-8 w-8 items-center justify-center rounded-full border border-white/12 bg-bg-card/70 transition-colors group-hover:border-accent-cyan/50"
+              className="flex h-8 w-8 items-center justify-center rounded-full border border-border-subtle bg-bg-card/75 shadow-[var(--shadow)] transition-colors group-hover:border-accent-cyan/50"
             >
-              <ArrowDown className="h-3.5 w-3.5 text-accent-cyan" aria-hidden="true" />
+              <ArrowDown className="h-3.5 w-3.5 text-accent-cyan-text" aria-hidden="true" />
             </motion.span>
           </a>
         </motion.div>

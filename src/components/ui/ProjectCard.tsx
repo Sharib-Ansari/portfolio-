@@ -1,6 +1,7 @@
 import { ArrowUpRight, CheckCircle2, Github } from 'lucide-react';
 import type { ProjectItem } from '../../data/portfolio';
 import { MagneticButton } from '../motion/MagneticButton';
+import { ImageReveal } from '../motion/Reveal';
 import { TiltCard } from '../motion/TiltCard';
 import { ProjectTechnologyBadge } from './ProjectTechnologyBadge';
 
@@ -22,17 +23,17 @@ export function ProjectCard({ project, index }: ProjectCardProps) {
       spotlightSize={380}
       spotlightAlpha={0.14}
       wrapperClassName="flex h-full w-full"
-      className="flex h-full w-full flex-col rounded-[1.75rem] bg-gradient-to-br from-white/12 via-white/[0.06] to-white/10 p-[1px] transition-shadow duration-300 hover:from-accent-purple/45 hover:via-accent-blue/30 hover:to-accent-cyan/45 hover:shadow-[0_24px_60px_-24px_rgba(56,189,248,0.28)]"
+      className="flex h-full w-full flex-col rounded-[1.75rem] bg-gradient-to-br from-border-strong via-border-soft to-border-subtle p-[1px] shadow-[var(--shadow)] transition-shadow duration-300 hover:from-accent-purple/50 hover:via-accent-blue/35 hover:to-accent-cyan/50 hover:shadow-[0_24px_60px_-24px_var(--glow-cyan)]"
       innerClassName="flex h-full flex-col rounded-[calc(1.75rem-1px)] bg-bg-card"
       contentClassName="relative z-10 flex h-full flex-col"
     >
-      {/* Browser Frame + Authentic Screenshot */}
-      <div className="border-b border-white/10 bg-bg-primary">
-        <div className="flex items-center justify-between gap-2 border-b border-white/8 bg-bg-secondary/90 px-4 py-2.5">
+      {/* Browser Frame + Authentic Screenshot with Curtain Reveal */}
+      <div className="border-b border-border-subtle bg-bg-secondary/60">
+        <div className="flex items-center justify-between gap-2 border-b border-border-soft bg-bg-secondary/90 px-4 py-2.5">
           <div className="flex items-center gap-1.5" aria-hidden="true">
-            <span className="h-2 w-2 rounded-full bg-white/20" />
-            <span className="h-2 w-2 rounded-full bg-white/15" />
-            <span className="h-2 w-2 rounded-full bg-accent-blue/60 transition-transform duration-300 group-hover:scale-110" />
+            <span className="h-2 w-2 rounded-full bg-text-muted/35" />
+            <span className="h-2 w-2 rounded-full bg-text-muted/25" />
+            <span className="h-2 w-2 rounded-full bg-accent-blue/70 transition-transform duration-300 group-hover:scale-115" />
           </div>
           <span className="truncate font-mono text-[11px] text-text-secondary">
             {hostname}
@@ -42,34 +43,36 @@ export function ProjectCard({ project, index }: ProjectCardProps) {
           </span>
         </div>
 
-        <div className="relative aspect-[16/10] overflow-hidden bg-bg-secondary">
-          <div
-            className="h-full w-full transition-transform duration-150 ease-out"
-            style={{
-              transform:
-                'translate3d(var(--tilt-img-x, 0px), var(--tilt-img-y, 0px), 0)',
-            }}
-          >
-            <img
-              src={project.imageUrl}
-              alt={project.imageAlt}
-              width={1440}
-              height={900}
-              loading="lazy"
-              decoding="async"
-              className="h-full w-full object-cover object-top transition-transform duration-700 ease-out group-hover:scale-[1.04] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+        <ImageReveal delay={0.08 + index * 0.08}>
+          <div className="relative aspect-[16/10] overflow-hidden bg-bg-secondary">
+            <div
+              className="h-full w-full transition-transform duration-150 ease-out"
+              style={{
+                transform:
+                  'translate3d(var(--tilt-img-x, 0px), var(--tilt-img-y, 0px), 0)',
+              }}
+            >
+              <img
+                src={project.imageUrl}
+                alt={project.imageAlt}
+                width={1440}
+                height={900}
+                loading="lazy"
+                decoding="async"
+                className="h-full w-full object-cover object-top transition-transform duration-700 ease-out group-hover:scale-[1.045] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+              />
+            </div>
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 bg-gradient-to-t from-bg-card/35 via-transparent to-transparent"
             />
           </div>
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-gradient-to-t from-bg-card/50 via-transparent to-transparent"
-          />
-        </div>
+        </ImageReveal>
       </div>
 
       {/* Content Body */}
       <div className="flex flex-1 flex-col p-6 sm:p-8">
-        <span className="mb-2 text-xs font-semibold tracking-widest uppercase text-accent-blue">
+        <span className="mb-2 text-xs font-semibold tracking-widest uppercase text-accent-blue-text">
           {project.category}
         </span>
 
@@ -89,7 +92,7 @@ export function ProjectCard({ project, index }: ProjectCardProps) {
               className="flex items-start gap-2 text-xs leading-snug text-text-secondary sm:text-[0.8125rem]"
             >
               <CheckCircle2
-                className="mt-0.5 h-3.5 w-3.5 shrink-0 text-accent-purple"
+                className="mt-0.5 h-3.5 w-3.5 shrink-0 text-accent-purple-text"
                 aria-hidden="true"
               />
               <span>{highlight}</span>
@@ -99,13 +102,13 @@ export function ProjectCard({ project, index }: ProjectCardProps) {
 
         {/* Technology Stack */}
         <div className="mb-7 flex flex-wrap gap-2">
-          {project.techStack.map((tech) => (
-            <ProjectTechnologyBadge key={tech} label={tech} />
+          {project.techStack.map((tech, idx) => (
+            <ProjectTechnologyBadge key={tech} label={tech} index={idx} />
           ))}
         </div>
 
         {/* Action Buttons */}
-        <div className="mt-auto flex flex-wrap items-center gap-3 border-t border-white/8 pt-5">
+        <div className="mt-auto flex flex-wrap items-center gap-3 border-t border-border-soft pt-5">
           <MagneticButton strength={0.18} maxOffset={6}>
             <a
               href={project.liveUrl}

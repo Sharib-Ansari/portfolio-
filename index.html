@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -9,6 +9,21 @@
       content="Portfolio of Sharib Ansari — Software Developer | Java | JavaScript | MERN Stack. Pursuing MCA at COER University, seeking entry-level Software Developer opportunities."
     />
     <title>Sharib Ansari | Software Developer Portfolio</title>
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('sharib-portfolio-theme');
+          var theme = saved === 'light' || saved === 'dark' ? saved : 'dark';
+          var root = document.documentElement;
+          root.setAttribute('data-theme', theme);
+          root.style.colorScheme = theme;
+          var meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) {
+            meta.setAttribute('content', theme === 'light' ? '#F4F6FC' : '#08090D');
+          }
+        } catch (e) {}
+      })();
+    </script>
     <link
       rel="icon"
       type="image/svg+xml"
@@ -21,7 +36,7 @@
       rel="stylesheet"
     />
   </head>
-  <body class="bg-[#08090D] text-[#F5F5F7] antialiased">
+  <body class="antialiased">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
